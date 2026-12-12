@@ -1,0 +1,8 @@
+// Playwright tests and config, type-checked on their own (`pnpm typecheck`): `next build`, and so the
+// Docker image, must not need the SDK packages built.
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["./**/*.ts"],
+  "exclude": []
+}

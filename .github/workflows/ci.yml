@@ -110,6 +110,7 @@ jobs:
           CI: '1'
           EXPO_NO_TELEMETRY: '1'
 
+  browser:
     # Real browsers: IndexedDB adapter conformance + browser platform, then the example apps end to end
     # against PostgreSQL and the Python server (offline writes, reload offline, conflicts, multiple tabs).
     runs-on: ubuntu-latest

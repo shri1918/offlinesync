@@ -10,8 +10,8 @@
   "scripts": {
     "build": "tsc -b packages/protocol/tsconfig.build.json packages/core/tsconfig.build.json packages/testing/tsconfig.build.json packages/sqlite/tsconfig.build.json packages/web/tsconfig.build.json packages/react/tsconfig.build.json packages/react-native/tsconfig.build.json",
     "clean": "node scripts/clean.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/react-web --noEmit && tsc -p examples/nextjs --noEmit && tsc -p dashboard --noEmit",
-    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/react-web --noEmit && tsc -p examples/nextjs --noEmit && tsc -p dashboard --noEmit && tsc -p dashboard/e2e --noEmit",
+    "lint": "eslint . && node scripts/check-workflows.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -50,6 +50,7 @@
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
   }
 }

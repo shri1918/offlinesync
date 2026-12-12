@@ -7,7 +7,7 @@ import {
   httpTransport,
   memoryAdapter,
 } from '@offline-sync/core';
-import { PASSWORD } from '../playwright.config';
+import { PASSWORD } from './playwright.config';
 
 const SERVER = process.env['OFFLINESYNC_SERVER_URL']!;
 const SCOPE = `e2e:dash-${Math.random().toString(36).slice(2, 8)}`;
