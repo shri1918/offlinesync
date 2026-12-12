@@ -1,0 +1,61 @@
+[project]
+name = "offlinesync-server"
+version = "0.0.0"
+description = "Self-hosted reference server for the OfflineSync sync protocol (FastAPI + PostgreSQL)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.167.0",
+  "uvicorn==0.56.0",
+  "sqlalchemy==2.1.10",
+  "psycopg[binary]==3.3.10",
+  "alembic==1.20.1",
+  "pyjwt[crypto]==2.15.1",
+  "jsonschema==4.26.0",
+]
+
+[project.scripts]
+offlinesync-server = "offlinesync_server.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest==9.2.0",
+  "httpx2==2.18.1",
+  "hypothesis==6.173.0",
+  "ruff==0.17.7",
+  "mypy==2.4.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/offlinesync_server"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF"]
+ignore = ["S101", "E501"]  # line length is handled by `ruff format`; long SQL strings stay readable
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "BLE"]
+"src/offlinesync_server/migrations/**" = ["E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+packages = ["offlinesync_server"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["jsonschema", "jsonschema.*"]
+ignore_missing_imports = true

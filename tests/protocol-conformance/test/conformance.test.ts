@@ -1,0 +1,48 @@
+/**
+ * Runs the protocol conformance suite against
+ *   1. the in-process test server (always), and
+ *   2. a real server when OFFLINESYNC_SERVER_URL is set (e.g. the Python reference server; see
+ *      scripts/test-python-server.sh). Tokens default to the dev config's users.
+ */
+import { MemoryServer } from '@offlinesync/testing';
+import { describe, it } from 'vitest';
+import { protocolConformance } from '../src/index.js';
+
+const memory = new MemoryServer({
+  project: 'conf',
+  authenticate: (token) => token,
+  scopeAccess: (principal) =>
+    principal === 'writer' ? 'readwrite' : principal === 'reader' ? 'read' : 'none',
+});
+
+protocolConformance(
+  {
+    name: 'MemoryServer (@offlinesync/testing)',
+    baseUrl: 'https://memory.test/sync',
+    project: 'conf',
+    scope: 'conf:a',
+    entity: 'tasks',
+    tokens: { writer: 'writer', reader: 'reader', outsider: 'outsider' },
+    fetch: memory.fetch,
+  },
+  { describe, it },
+);
+
+const url = process.env['OFFLINESYNC_SERVER_URL'];
+if (url) {
+  protocolConformance(
+    {
+      name: url,
+      baseUrl: url.replace(/\/+$/, ''),
+      project: process.env['OFFLINESYNC_SERVER_PROJECT'] ?? 'dev',
+      scope: process.env['OFFLINESYNC_CONFORMANCE_SCOPE'] ?? 'conf:a',
+      entity: process.env['OFFLINESYNC_CONFORMANCE_ENTITY'] ?? 'tasks',
+      tokens: {
+        writer: process.env['OFFLINESYNC_TOKEN_WRITER'] ?? 'alice',
+        reader: process.env['OFFLINESYNC_TOKEN_READER'] ?? 'rita',
+        outsider: process.env['OFFLINESYNC_TOKEN_OUTSIDER'] ?? 'otto',
+      },
+    },
+    { describe, it },
+  );
+}

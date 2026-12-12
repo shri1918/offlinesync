@@ -27,6 +27,77 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
 
+  python:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      OFFLINESYNC_TEST_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+    defaults:
+      run:
+        working-directory: server/python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.14'
+      - run: uv sync --frozen
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  server-e2e:
+    # Protocol conformance suite + SDK end-to-end tests against the Python server and PostgreSQL.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      OFFLINESYNC_TEST_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.14'
+      - run: pnpm install --frozen-lockfile
+      - run: (cd server/python && uv sync --frozen)
+      - run: ./scripts/test-python-server.sh
+
+  docker:
+    # Builds the server image and runs the conformance suite against the Compose stack.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose -f docker/compose.yml up --build --detach --wait server
+      - run: OFFLINESYNC_SERVER_URL=http://127.0.0.1:8000/sync pnpm vitest run tests/protocol-conformance
+      - if: failure()
+        run: docker compose -f docker/compose.yml logs
+      - run: docker compose -f docker/compose.yml down --volumes
+
   property-nightly:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest

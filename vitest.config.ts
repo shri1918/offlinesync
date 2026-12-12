@@ -10,10 +10,13 @@ export default defineConfig({
       '@offlinesync/protocol': src('protocol'),
       '@offlinesync/core': src('core'),
       '@offlinesync/testing': src('testing'),
+      '@offlinesync/conformance': fileURLToPath(
+        new URL('./tests/protocol-conformance/src/index.ts', import.meta.url),
+      ),
     },
   },
   test: {
-    include: ['packages/*/test/**/*.test.ts'],
+    include: ['packages/*/test/**/*.test.ts', 'tests/*/test/**/*.test.ts'],
     environment: 'node',
     testTimeout: 60_000,
   },

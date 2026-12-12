@@ -1,6 +1,6 @@
 # ADR-0005: Per-scope write serialization for gap-free cursors
 
-Status: Accepted (server-side; implemented in Phase 3 — the test server in @offlinesync/testing models it)
+Status: Accepted (implemented in the reference server, Phase 3; verified by tests/test_concurrency.py)
 
 ## Context
 

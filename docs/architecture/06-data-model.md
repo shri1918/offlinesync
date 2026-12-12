@@ -67,6 +67,8 @@ Key/value: `deviceId`, `schemaVersion`, `nextLocalSeq`, `lastSyncedAt`, `protoco
 
 ## 2. Server (PostgreSQL, reference implementation)
 
+> **Implemented in Phase 3** (`server/python/src/offlinesync_server/migrations/versions/0001_initial.py` is authoritative). Differences from the sketch below: `sync_records.last_data` keeps the data of a deleted record (needed to resurrect it); `sync_operations.changed` records whether an op bumped the version; `sync_devices` tracks admin-requested resyncs in `resync_requested_at` / `resync_done_scopes`; conflicts have no `superseded` status (superseding happens on the device).
+
 All tables include `project_id`. Every query filters by it, and row-level security (RLS) provides defense in depth (see [07](07-security.md)).
 
 ```sql
@@ -146,7 +148,7 @@ CREATE TABLE sync_conflicts (
   incoming           jsonb,                        -- values the device sent
   server_values      jsonb,                        -- values that were current on the server
   policy             text        NOT NULL,         -- manual | lastWriteWins | serverWins | custom
-  status             text        NOT NULL CHECK (status IN ('open','resolved','auto_resolved','superseded')),
+  status             text        NOT NULL CHECK (status IN ('open','resolved','auto_resolved')),
   resolved_by_op     text,
   resolved_by        text,                         -- principal or 'admin:<id>'
   created_at         timestamptz NOT NULL DEFAULT now(),

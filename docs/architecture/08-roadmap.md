@@ -4,7 +4,7 @@ Each phase ends with: all tests, type checks, lint and builds passing in CI; `do
 
 Sizes are relative (S < M < L < XL) rather than dates, because pace depends on review cycles.
 
-## Phase 1 — Architecture (this deliverable) · M
+## Phase 1 — Architecture · M — ✅ done
 
 - [x] Repository inspection
 - [x] Architecture, protocol, data model, SDK API, security, testing strategy, risks, ADRs
@@ -12,7 +12,7 @@ Sizes are relative (S < M < L < XL) rather than dates, because pace depends on r
 
 Exit: open questions answered; API and protocol frozen as `v0` draft.
 
-## Phase 2 — Core SDK · XL
+## Phase 2 — Core SDK · XL — ✅ done
 
 - Monorepo scaffolding (pnpm, tsconfig strict, ESLint, Prettier, Vitest, CI skeleton, Changesets)
 - `@offlinesync/protocol`: wire types, error codes, runtime validators
@@ -22,7 +22,7 @@ Exit: open questions answered; API and protocol frozen as `v0` draft.
 
 Exit: invariants I1–I7 ([09](09-testing-strategy.md)) proven by property tests against the in-memory stack; ≥ 90 % line coverage on `core` sync modules; benchmark harness in place.
 
-## Phase 3 — Reference server · XL
+## Phase 3 — Reference server · XL — ✅ done
 
 - FastAPI app, settings, logging, request ids, health/readiness endpoints
 - SQLAlchemy models + Alembic migration for the schema in [06](06-data-model.md); RLS policies
@@ -35,6 +35,14 @@ Exit: invariants I1–I7 ([09](09-testing-strategy.md)) proven by property tests
 - Docker image + Compose (server + Postgres)
 
 Exit: conformance suite green; SDK `core` ↔ real server end-to-end tests green, including fault injection through Toxiproxy.
+
+Outcome: conformance and SDK end-to-end suites green against the Python server and PostgreSQL, with fault injection at the HTTP-client level (lost responses, duplicates, corrupt bodies, crashes). Toxiproxy network-level faults (latency, resets mid-transfer) are not set up yet; they move to the Phase 7 chaos suite. The Docker image is built and tested in CI only (Docker Hub is not reachable from the environment Phase 3 was built in).
+
+## Phase 3b — Existing tables (Q1) · M
+
+- `TableRecordStore`: sync an entity to a developer-owned PostgreSQL table with added `os_*` columns, behind the same push/pull/conflict engine
+- Migration helper to add the columns; conformance and e2e suites run against a mapped-table configuration
+- Used by the Next.js "existing app" example (Phase 4)
 
 ## Phase 4 — Web integration · L
 
