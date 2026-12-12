@@ -17,12 +17,13 @@ from __future__ import annotations
 import json
 import logging
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
 from jsonschema import Draft202012Validator
 from sqlalchemy import Connection, Engine, text
+from sqlalchemy.exc import DBAPIError
 
 from . import conflicts as cf
 from .auth import Authenticator, Authorizer, Principal, ScopeAccess
@@ -39,6 +40,7 @@ from .protocol import (
     parse_push_request,
     uuid7,
 )
+from .store import JsonbStore, RecordStore, StoreError, TableStore, build_stores, jsonb_changes_since
 
 log = logging.getLogger("offlinesync.service")
 
@@ -53,6 +55,47 @@ class ProjectRuntime:
     authenticator: Authenticator
     authorizer: Authorizer
     validators: dict[str, Draft202012Validator]
+    #: Where each entity's records live; filled by `attach_stores` (needs the database).
+    stores: dict[str, RecordStore] = field(default_factory=dict)
+
+    @property
+    def tables(self) -> list[TableStore]:
+        return [s for s in self.stores.values() if isinstance(s, TableStore)]
+
+    def store(self, entity: str) -> RecordStore:
+        s = self.stores.get(entity)
+        if s is None:
+            s = self.stores[entity] = JsonbStore(self.config.id, entity)
+        return s
+
+
+def attach_stores(engine: Engine, rt: ProjectRuntime, check_setup: bool = True) -> None:
+    """Inspects application tables backing entities; refuses to run with a table that is not set up."""
+    with project_tx(engine, rt.config.id) as conn:
+        stores = build_stores(conn, rt.config)
+        if check_setup:
+            for s in stores.values():
+                if isinstance(s, TableStore):
+                    problems = s.setup_problems(conn)
+                    if problems:
+                        raise RuntimeError(
+                            f"table {s.m.table} for entity {s.entity!r} (project {rt.config.id!r}) is not ready: "
+                            f"{'; '.join(problems)}. Run: offlinesync-server table-setup --project "
+                            f"{rt.config.id} --entity {s.entity} --apply"
+                        )
+    rt.stores = stores
+
+
+def _data_error(exc: Exception) -> str | None:
+    """A message for errors caused by the data itself (PostgreSQL classes 22 and 23), else None."""
+    if isinstance(exc, StoreError):
+        return str(exc)
+    sqlstate = getattr(getattr(exc, "orig", None), "sqlstate", None) or ""
+    if sqlstate[:2] in ("22", "23"):
+        diag = getattr(getattr(exc, "orig", None), "diag", None)
+        primary = getattr(diag, "message_primary", None) or "value does not fit the table"
+        return f"rejected by the database: {primary}"
+    return None
 
 
 def _reject_constant(name: str) -> Any:
@@ -170,17 +213,6 @@ def bind_device(
 # ---------------------------------------------------------------- push
 
 
-def _record_from_row(row: Any) -> cf.StoredRecord:
-    return cf.StoredRecord(
-        scope=row["scope_id"],
-        version=int(row["version"]),
-        data=row["data"],
-        last_data=row["last_data"],
-        deleted=bool(row["deleted"]),
-        field_meta=dict(row["field_meta"] or {}),
-    )
-
-
 def _server_record(r: cf.StoredRecord) -> JsonObject:
     return {"data": None if r.deleted else r.data, "version": r.version, "deleted": r.deleted}
 
@@ -281,18 +313,8 @@ class _Push:
         if self.access.get(op.scope) != "readwrite":
             return self._rejected(op, "FORBIDDEN", "No write access to scope"), False, None, None
 
-        row = (
-            self.conn.execute(
-                text(
-                    "SELECT scope_id, version, data, last_data, deleted, field_meta FROM sync_records "
-                    "WHERE project_id = :p AND entity = :e AND record_id = :r FOR UPDATE"
-                ),
-                {"p": self.cfg.id, "e": op.entity, "r": op.record_id},
-            )
-            .mappings()
-            .first()
-        )
-        current = _record_from_row(row) if row else None
+        store = self.rt.store(op.entity)
+        current = store.load(self.conn, op.record_id, op.scope)
         reason = self.rt.authorizer.authorize_write(self.principal, op, current)
         if reason:
             return self._rejected(op, "FORBIDDEN", reason), False, None, None
@@ -332,6 +354,9 @@ class _Push:
 
         # Apply
         if not decision.deleted and decision.data is not None:
+            unstorable = store.check_fields(decision.data)
+            if unstorable:
+                return self._rejected(op, "VALIDATION_FAILED", unstorable), False, None, None
             problem = self._validate(op, decision.data)
             if problem:
                 return problem, False, None, None
@@ -347,34 +372,19 @@ class _Push:
             meta[f] = {"v": version, "d": self.device_id}
         if decision.deleted:
             meta[cf.DELETED_META] = {"v": version, "d": self.device_id}
-        last_data = current.data if (decision.deleted and current) else None
-        self.conn.execute(
-            text(
-                "INSERT INTO sync_records (project_id, entity, record_id, scope_id, version, data, last_data, "
-                "field_meta, deleted, last_seq, deleted_at, created_by, updated_by) VALUES "
-                "(:p, :e, :r, :s, :v, CAST(:data AS jsonb), CAST(:ld AS jsonb), CAST(:fm AS jsonb), :del, :seq, "
-                "CASE WHEN :del THEN now() END, :pr, :pr) "
-                "ON CONFLICT (project_id, entity, record_id) DO UPDATE SET version = EXCLUDED.version, "
-                "data = EXCLUDED.data, last_data = EXCLUDED.last_data, field_meta = EXCLUDED.field_meta, "
-                "deleted = EXCLUDED.deleted, last_seq = EXCLUDED.last_seq, deleted_at = EXCLUDED.deleted_at, "
-                "updated_at = now(), updated_by = EXCLUDED.updated_by"
-            ),
-            {
-                "p": self.cfg.id,
-                "e": op.entity,
-                "r": op.record_id,
-                "s": op.scope,
-                "v": version,
-                "data": _j(decision.data),
-                "ld": _j(last_data),
-                "fm": json.dumps(meta),
-                "del": decision.deleted,
-                "seq": seq,
-                "pr": self.principal.subject,
-            },
+        stored = store.save(
+            self.conn,
+            op.record_id,
+            op.scope,
+            current,
+            version,
+            None if decision.deleted else decision.data,
+            meta,
+            seq,
+            self.principal.subject,
         )
         record = {
-            "data": None if decision.deleted else decision.data,
+            "data": stored,
             "version": version,
             "deleted": decision.deleted,
         }
@@ -412,6 +422,8 @@ def push(
     results: list[JsonObject] = []
     try:
         with project_tx(engine, cfg.id) as conn:
+            # Application-table triggers skip writes made by the engine (it sets versions and seqs itself).
+            conn.execute(text("SELECT set_config('offlinesync.writer', 'sync', true)"))
             for scope in writable:
                 conn.execute(
                     text(
@@ -467,9 +479,25 @@ def push(
                     )
                     continue
                 savepoint = conn.begin_nested()
+                seqs_before = dict(seqs)
                 try:
-                    seqs_before = dict(seqs)
-                    result, changed, version, seq = worker.process(op)
+                    try:
+                        result, changed, version, seq = worker.process(op)
+                    except (StoreError, DBAPIError) as exc:
+                        reason = _data_error(exc)
+                        if reason is None:
+                            raise
+                        # The data does not fit the table (type, NOT NULL, CHECK, FK…): a permanent rejection.
+                        savepoint.rollback()
+                        savepoint = conn.begin_nested()
+                        seqs.clear()
+                        seqs.update(seqs_before)
+                        result, changed, version, seq = (
+                            _Push._rejected(op, "VALIDATION_FAILED", reason),
+                            False,
+                            None,
+                            None,
+                        )
                     conn.execute(
                         text(
                             "INSERT INTO sync_operations (project_id, op_id, device_id, principal, scope_id, entity, "
@@ -589,17 +617,11 @@ def pull(
         ).first()
         if not initial and horizon_row is not None and from_seq < int(horizon_row[0]):
             raise ProtocolError(410, "CURSOR_EXPIRED", "Cursor is older than tombstone retention")
-        rows = (
-            conn.execute(
-                text(
-                    "SELECT entity, record_id, version, deleted, data, last_seq FROM sync_records "
-                    "WHERE project_id = :p AND scope_id = :s AND last_seq > :c ORDER BY last_seq LIMIT :n"
-                ),
-                {"p": cfg.id, "s": scope, "c": from_seq, "n": limit + 1},
-            )
-            .mappings()
-            .all()
-        )
+        # Every source returns its lowest seqs above the cursor; the global page is the lowest of those.
+        found = jsonb_changes_since(conn, cfg.id, scope, from_seq, limit + 1)
+        for table in rt.tables:
+            found.extend(table.changes_since(conn, scope, from_seq, limit + 1))
+        rows = sorted(found, key=lambda c: c.seq)[: limit + 1]
         conn.execute(
             text("UPDATE sync_devices SET last_pull_at = now() WHERE project_id = :p AND device_id = :d"),
             {"p": cfg.id, "d": device_id},
@@ -608,17 +630,17 @@ def pull(
     page = rows[:limit]
     changes = [
         {
-            "entity": r["entity"],
-            "recordId": r["record_id"],
-            "version": int(r["version"]),
-            "seq": str(r["last_seq"]),
-            "deleted": bool(r["deleted"]),
-            "data": None if r["deleted"] else r["data"],
+            "entity": r.entity,
+            "recordId": r.record_id,
+            "version": r.version,
+            "seq": str(r.seq),
+            "deleted": r.deleted,
+            "data": None if r.deleted else r.data,
         }
         for r in page
-        if not (initial and r["deleted"])
+        if not (initial and r.deleted)
     ]
-    next_seq = int(page[-1]["last_seq"]) if page else from_seq
+    next_seq = page[-1].seq if page else from_seq
     return {
         "scope": scope,
         "changes": changes,

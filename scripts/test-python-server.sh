@@ -27,7 +27,7 @@ SQL
 DB_URL="$(echo "$BASE" | sed "s#postgresql://[^@]*@#postgresql://$ROLE:$PASSWORD@#")/$DB"
 export OFFLINESYNC_DATABASE_URL="$DB_URL"
 export OFFLINESYNC_ENV=development
-export OFFLINESYNC_CONFIG="$ROOT/server/python/dev/offlinesync.toml"
+export OFFLINESYNC_CONFIG="$ROOT/server/python/dev/offlinesync.e2e.toml"
 export OFFLINESYNC_ADMIN_TOKEN_SHA256="$(printf '%s' "$ADMIN_TOKEN" | sha256sum | cut -d' ' -f1)"
 
 cleanup() {
@@ -38,6 +38,11 @@ trap cleanup EXIT
 
 cd "$ROOT/server/python"
 uv run offlinesync-server migrate
+# An "existing application table" for the mapped project (ADR-0015), prepared by table-setup.
+psql "$DB_URL" -qv ON_ERROR_STOP=1 -c "CREATE TABLE e2e_tasks (
+  id text PRIMARY KEY, scope_key text NOT NULL, title text, n integer, status text, other boolean, notes text,
+  app_only text DEFAULT 'untouched by sync')"
+uv run offlinesync-server table-setup --project mapped --entity tasks --apply
 uv run offlinesync-server serve --host 127.0.0.1 --port "$PORT" > "${TMPDIR:-/tmp}/offlinesync-server-$PORT.log" 2>&1 &
 SERVER_PID=$!
 for _ in $(seq 1 50); do
@@ -48,6 +53,6 @@ curl -fs "http://127.0.0.1:$PORT/readyz" > /dev/null || { cat "${TMPDIR:-/tmp}/o
 
 cd "$ROOT"
 OFFLINESYNC_SERVER_URL="http://127.0.0.1:$PORT/sync" \
-OFFLINESYNC_SERVER_PROJECT=dev \
+OFFLINESYNC_SERVER_PROJECTS=dev,mapped \
 OFFLINESYNC_ADMIN_TOKEN="$ADMIN_TOKEN" \
   pnpm vitest run tests/protocol-conformance "$@"

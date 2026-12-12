@@ -1,6 +1,6 @@
 # ADR-0011: Pluggable RecordStore, JSONB store first
 
-Status: Proposed (timing of mapped tables is open question Q1)
+Status: Accepted (generic store Phase 3, table store Phase 3b — ADR-0015)
 
 ## Context
 

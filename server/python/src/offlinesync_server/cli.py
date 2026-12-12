@@ -41,6 +41,14 @@ def main(argv: list[str] | None = None) -> int:
     gc.add_argument("--tombstone-days", type=float)
     gc.add_argument("--request-days", type=float)
     sub.add_parser("admin-token", help="generate an admin token and its SHA-256 digest")
+    ts = sub.add_parser(
+        "table-setup", help="prepare an application table that backs an entity (columns, trigger, backfill)"
+    )
+    ts.add_argument("--project", required=True)
+    ts.add_argument("--entity", required=True)
+    mode = ts.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--print", action="store_true", help="print the SQL for a DBA to review and run")
+    mode.add_argument("--apply", action="store_true", help="run the SQL and backfill existing rows")
     sub.add_parser("check-config", help="validate settings and the project config file")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -66,6 +74,39 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.command == "migrate":
         migrate(settings.database_url)
+        return 0
+    if args.command == "table-setup":
+        from sqlalchemy import text
+
+        from .db import make_engine, project_tx
+        from .store import TableStore
+
+        project = config.projects.get(args.project)
+        entity = project.entities.get(args.entity) if project else None
+        if project is None or entity is None or entity.table is None:
+            print(f"{args.project}/{args.entity} is not an entity with a table mapping", file=sys.stderr)
+            return 2
+        engine = make_engine(settings.database_url, pool_size=1)
+        with project_tx(engine, project.id) as conn:
+            store = TableStore.inspect(conn, project.id, entity)
+        statements = store.setup_sql()
+        if args.print:
+            for stmt in statements:
+                print(stmt + ";")
+            print("-- then run: offlinesync-server table-setup ... --apply  (adds versions to existing rows)")
+            return 0
+        with project_tx(engine, project.id, statement_timeout_ms=0) as conn:
+            for stmt in statements:
+                conn.execute(text(stmt))
+        with project_tx(engine, project.id) as conn:
+            store = TableStore.inspect(conn, project.id, entity)
+        n = store.backfill(engine)
+        with project_tx(engine, project.id) as conn:
+            problems = store.setup_problems(conn)
+        if problems:
+            print("still not ready: " + "; ".join(problems), file=sys.stderr)
+            return 1
+        print(f"OK: {entity.table.table} is ready ({n} existing row(s) backfilled)")
         return 0
     if args.command == "gc":
         from .db import make_engine

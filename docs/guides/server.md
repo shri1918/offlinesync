@@ -108,6 +108,41 @@ rate_burst = 60
 
 `authorize_write` sees the current server record, so rules like "only the creator may delete" are possible. Read access is per scope (ADR-0003).
 
+## Syncing into your existing tables
+
+By default the server keeps records in its own `sync_records` table. If your data already lives in your own tables, map an entity to one. Your backend keeps reading and writing it as before; devices see your backend's changes, and your backend sees theirs.
+
+```toml
+[projects.entities.tasks.table]
+name = "public.tasks"                 # your table (same database as OfflineSync)
+id_column = "id"                      # uuid or text: devices create ids offline
+scope_column = "workspace_id"         # scope = scope_prefix + workspace_id …
+scope_prefix = "workspace:"           # … e.g. workspace_id 42 ↔ scope "workspace:42"
+fields = { title = "title", status = "status", dueDate = "due_date", done = "done" }
+# Only these columns are synced. Other columns (internal notes, audit columns, …) never leave the server.
+```
+
+Omit `scope_column` to have setup add an `os_scope` text column instead; your backend must then set it on inserts.
+
+Prepare the table once (and again whenever the mapping changes):
+
+```sh
+offlinesync-server table-setup --project my-app --entity tasks --print   # review the SQL
+offlinesync-server table-setup --project my-app --entity tasks --apply   # run it and backfill existing rows
+```
+
+Setup adds three columns (`os_version`, `os_last_seq`, `os_field_meta`), an index on `(scope, os_last_seq)`, and a trigger. The server refuses to start while a mapped table is not set up for its current mapping.
+
+How it behaves:
+
+- **Types** are converted by PostgreSQL (`date`, `numeric`, `boolean`, `jsonb`, …). Devices receive values as PostgreSQL renders them in JSON (a `date` is `"2026-01-05"`, a `numeric(6,2)` is `1.5`).
+- **Creates** write only the fields the device sent; your column defaults fill the rest, and the device receives the complete row.
+- **Constraints** (`NOT NULL`, `CHECK`, foreign keys, unique) and type errors reject that one operation permanently (`VALIDATION_FAILED` with the database's message); the rest of the batch is unaffected.
+- **Your backend's writes** — inserts, updates of synced columns, deletes — are picked up by the trigger and delivered to devices, with field-level conflict detection against device edits. Updates that only touch unsynced columns are not sent.
+- **Deletes** remove the row; the deletion is remembered separately so offline devices learn about it. Moving a row to another scope (changing `workspace_id`) is a deletion in the old scope and a creation in the new one.
+- **Not tracked:** `TRUNCATE`, and bulk loads with triggers disabled. Run `table-setup --apply` afterwards to give new rows a version.
+- The OfflineSync database role needs `SELECT, INSERT, UPDATE, DELETE` on the table; whoever runs `table-setup` needs to own it.
+
 ## Production checklist
 
 - [ ] Dedicated database role without superuser/`BYPASSRLS` owning the database; run `migrate` with it.

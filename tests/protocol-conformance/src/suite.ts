@@ -43,6 +43,17 @@ function canonical(value: unknown): string {
     .map((k) => `${JSON.stringify(k)}:${canonical(o[k])}`)
     .join(',')}}`;
 }
+/**
+ * Record data: every expected field has the expected value. The server's record may carry more fields
+ * (defaults, server-authoritative or table columns the device did not set), which is allowed.
+ */
+function hasFields(actual: unknown, expected: Record<string, unknown>, message: string): void {
+  check(actual !== null && typeof actual === 'object', `${message}: no record data`);
+  const a = actual as Record<string, unknown>;
+  for (const [k, v] of Object.entries(expected)) {
+    same(a[k], v, `${message}: field ${k}`);
+  }
+}
 function same(actual: unknown, expected: unknown, message: string): void {
   const a = canonical(actual);
   const e = canonical(expected);
@@ -168,10 +179,11 @@ export function protocolConformance(target: ConformanceTarget, t: TestApi): void
       const [c] = await w.push([create(id, { title: 'a', n: 1 })]);
       check(c?.status === 'applied', `create applied (${JSON.stringify(c)})`);
       same(c.version, 1, 'version starts at 1');
-      same(c.record, { data: { title: 'a', n: 1 }, version: 1, deleted: false }, 'record returned');
+      same([c.record.version, c.record.deleted], [1, false], 'record returned');
+      hasFields(c.record.data, { title: 'a', n: 1 }, 'record returned');
       const [u] = await w.push([update(id, 1, { n: 2 })]);
       check(u?.status === 'applied' && u.version === 2, 'update applied as version 2');
-      same(u.record.data, { title: 'a', n: 2 }, 'update merges into the record');
+      hasFields(u.record.data, { title: 'a', n: 2 }, 'update merges into the record');
       check(BigInt(u.seq) > BigInt(c.seq), 'seq increases');
       const [d] = await w.push([del(id, 2)]);
       check(
@@ -206,7 +218,7 @@ export function protocolConformance(target: ConformanceTarget, t: TestApi): void
       const { changes, cursor } = await w.pullAll(start, 2);
       const mine = changes.filter((c) => ids.includes(c.recordId));
       same(mine.map((c) => c.recordId).sort(), [...ids].sort(), 'each record exactly once');
-      same(mine.find((c) => c.recordId === ids[1])?.data, { title: 'changed' }, 'latest state');
+      hasFields(mine.find((c) => c.recordId === ids[1])?.data, { title: 'changed' }, 'latest state');
       const seqs = changes.map((c) => BigInt(c.seq));
       check(
         seqs.every((s, i) => i === 0 || s > seqs[i - 1]!),
@@ -238,7 +250,7 @@ export function protocolConformance(target: ConformanceTarget, t: TestApi): void
       await a.push([update(id, 1, { title: 'A2' })]);
       const [r] = await b.push([update(id, 1, { status: 'done' })]);
       check(r?.status === 'applied', `non-overlapping edit applies (${JSON.stringify(r)})`);
-      same(r.record.data, { title: 'A2', status: 'done' }, 'both changes kept');
+      hasFields(r.record.data, { title: 'A2', status: 'done' }, 'both changes kept');
     });
 
     t.it('same field from two devices is a conflict; later ops of the record are deferred', async () => {
@@ -251,7 +263,8 @@ export function protocolConformance(target: ConformanceTarget, t: TestApi): void
       check(c?.status === 'conflict', `conflict reported (${JSON.stringify(c)})`);
       same(c.conflict.kind, 'update_update', 'kind');
       same(c.conflict.fields, ['title'], 'fields');
-      same(c.conflict.server, { data: { title: 'from A' }, version: 2, deleted: false }, 'server state');
+      same([c.conflict.server.version, c.conflict.server.deleted], [2, false], 'server state');
+      hasFields(c.conflict.server.data, { title: 'from A' }, 'server state');
       check(
         d?.status === 'deferred' && d.error.code === 'BLOCKED_BY_PRIOR_OPERATION' && d.error.retryable,
         'later op deferred',
@@ -279,7 +292,7 @@ export function protocolConformance(target: ConformanceTarget, t: TestApi): void
       check(c?.status === 'conflict' && c.conflict.kind === 'delete_update', 'delete_update conflict');
       const [r] = await b.push([update(id, 2, { title: 'A', status: 'done' })]);
       check(r?.status === 'applied' && !r.record.deleted, 'resurrected');
-      same(r.record.data, { title: 'A', status: 'done' }, 'resurrected data');
+      hasFields(r.record.data, { title: 'A', status: 'done' }, 'resurrected data');
     });
 
     t.it('permanent errors are rejected per operation', async () => {

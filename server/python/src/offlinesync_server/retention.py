@@ -38,8 +38,10 @@ def collect(
                 r[0]
                 for r in conn.execute(
                     text(
-                        "SELECT DISTINCT scope_id FROM sync_records WHERE project_id = :p AND deleted "
-                        "AND deleted_at < now() - :age ORDER BY scope_id"
+                        "SELECT scope_id FROM sync_records WHERE project_id = :p AND deleted "
+                        "AND deleted_at < now() - :age UNION "
+                        "SELECT scope_id FROM sync_tombstones WHERE project_id = :p AND deleted_at < now() - :age "
+                        "ORDER BY scope_id"
                     ),
                     {"p": project_id, "age": tombstone_retention},
                 )
@@ -53,13 +55,19 @@ def collect(
                     ),
                     {"p": project_id, "s": candidates},
                 )
-                rows = conn.execute(
-                    text(
-                        "DELETE FROM sync_records WHERE project_id = :p AND scope_id = ANY(:s) AND deleted "
-                        "AND deleted_at < now() - :age RETURNING scope_id, last_seq"
-                    ),
-                    {"p": project_id, "s": candidates, "age": tombstone_retention},
-                ).all()
+                rows: list[tuple[str, int]] = []
+                # Generic records, then tombstones of records that live in application tables (ADR-0015).
+                for table, extra in (("sync_records", "AND deleted "), ("sync_tombstones", "")):
+                    rows += [
+                        (str(r[0]), int(r[1]))
+                        for r in conn.execute(
+                            text(
+                                f"DELETE FROM {table} WHERE project_id = :p AND scope_id = ANY(:s) {extra}"  # noqa: S608 - fixed names
+                                "AND deleted_at < now() - :age RETURNING scope_id, last_seq"
+                            ),
+                            {"p": project_id, "s": candidates, "age": tombstone_retention},
+                        )
+                    ]
                 horizon: dict[str, int] = {}
                 for scope_id, seq in rows:
                     horizon[scope_id] = max(horizon.get(scope_id, 0), int(seq))
