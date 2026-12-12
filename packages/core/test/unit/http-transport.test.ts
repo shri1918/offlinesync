@@ -134,6 +134,20 @@ describe('httpTransport', () => {
     ).toBe('protocol');
   });
 
+  it('reports a failing getAuthToken as a retryable network failure without sending the request', async () => {
+    const fetch = vi.fn(() => Promise.resolve(okPull()));
+    const t = httpTransport({
+      url: 'https://x.test/sync',
+      project: 'p',
+      fetch,
+      getAuthToken: () => Promise.reject(new TypeError('token endpoint unreachable')),
+    });
+    const error = (await t.status(ctx()).catch((e: unknown) => e)) as TransportError;
+    expect(error).toBeInstanceOf(TransportError);
+    expect(error.kind).toBe('network');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it('times out hung requests', async () => {
     const fetch = (_u: string, init: RequestInit) =>
       new Promise<Response>((_, reject) =>

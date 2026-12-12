@@ -6,6 +6,13 @@ export interface BroadcastPort {
   close(): void;
 }
 
+export interface StorageEstimateInfo {
+  /** null when the platform cannot tell. */
+  persisted: boolean | null;
+  usage: number | null;
+  quota: number | null;
+}
+
 export interface Timers {
   setTimeout(fn: () => void, ms: number): unknown;
   clearTimeout(handle: unknown): void;
@@ -24,15 +31,22 @@ export interface Platform {
   /**
    * Leader election across tabs/processes sharing the same storage. `onAcquired` is called when this
    * context becomes the leader; it stays leader until the returned function is called or it dies.
+   * `onWaiting`, if the platform can tell, is called when another context holds leadership right now
+   * (this one is queued); `start()` waits for one of the two so `isLeader` is settled when it returns.
    * Platforms without this capability make every context a leader (correctness does not depend on it).
    */
-  acquireLeadership?(name: string, onAcquired: () => void): Unsubscribe;
+  acquireLeadership?(name: string, onAcquired: () => void, onWaiting?: () => void): Unsubscribe;
   broadcast?(channel: string): BroadcastPort;
   /**
    * True when only one context can use the storage at a time (e.g. a React Native app). In-flight leases
    * left by a previous run are then reclaimed at startup instead of waiting for them to expire.
    */
   exclusive?: boolean;
+  /**
+   * Storage durability check, called once on start. Browsers may evict non-persistent storage (and with
+   * it unsynced changes); the engine emits `storageWarning` when storage is not persistent or nearly full.
+   */
+  checkStorage?(): Promise<StorageEstimateInfo>;
   randomBytes(n: number): Uint8Array;
   now(): number;
   timers: Timers;

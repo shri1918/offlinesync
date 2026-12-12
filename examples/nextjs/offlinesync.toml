@@ -1,0 +1,31 @@
+# OfflineSync server configuration for the Next.js example (run the server with OFFLINESYNC_CONFIG
+# pointing here). The app's own `items` table is synced directly; see README.md.
+
+[[projects]]
+id = "inventory"
+name = "Inventory (Next.js example)"
+cors_origins = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+# Tokens come from the app's /api/sync-token route, signed with a secret shared by the app and this
+# server. With an identity provider (Auth0, Keycloak, Entra ID, …) use `jwks_url` instead.
+[projects.auth]
+type = "jwt"
+secret_env = "INVENTORY_SYNC_JWT_SECRET"
+issuer = "inventory-app"
+audience = "offlinesync"
+
+# The token lists the scopes its holder may use: { "team:north": "readwrite" }. The app decides who gets
+# which team when it issues the token; the server enforces it on every request.
+[projects.authorization]
+type = "claims"
+claim = "offlinesync_scopes"
+
+[projects.entities.items]
+conflict = "manual"
+
+[projects.entities.items.table]
+name = "public.items"
+id_column = "id"
+scope_column = "team_id"
+scope_prefix = "team:"
+fields = { name = "name", quantity = "quantity", location = "location", checked = "checked" }

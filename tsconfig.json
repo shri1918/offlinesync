@@ -10,14 +10,21 @@
       "@offlinesync/protocol": ["./packages/protocol/src/index.ts"],
       "@offlinesync/core": ["./packages/core/src/index.ts"],
       "@offlinesync/testing": ["./packages/testing/src/index.ts"],
-      "@offlinesync/conformance": ["./tests/protocol-conformance/src/index.ts"]
+      "@offlinesync/conformance": ["./tests/protocol-conformance/src/index.ts"],
+      "@offlinesync/web": ["./packages/web/src/index.ts"],
+      "@offlinesync/react": ["./packages/react/src/index.tsx"]
     },
-    "types": ["node"]
+    "types": ["node"],
+    "jsx": "react-jsx"
   },
   "include": [
     "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx",
     "packages/*/test/**/*.ts",
+    "packages/*/test/**/*.tsx",
+    "packages/*/bench/**/*.ts",
     "vitest.config.ts",
+    "vitest.browser.config.ts",
     "tests/*/src/**/*.ts",
     "tests/*/test/**/*.ts"
   ]

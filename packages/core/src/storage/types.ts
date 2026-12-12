@@ -57,6 +57,13 @@ export interface StorageCapabilities {
  */
 export interface StorageAdapter {
   readonly name: string;
+  /**
+   * Identifies the underlying database when it can be shared between contexts (tabs, workers), e.g.
+   * "indexeddb:my-app-alice". Contexts with the same id coordinate (one syncs, all get change
+   * notifications); contexts with different ids never do. Adapters whose data is private to one context
+   * leave it undefined.
+   */
+  readonly id?: string;
   readonly capabilities: StorageCapabilities;
   open(layout: StorageLayout): Promise<void>;
   transaction<T>(

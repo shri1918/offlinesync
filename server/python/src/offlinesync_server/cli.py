@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "table-setup":
         from sqlalchemy import text
 
-        from .db import make_engine, project_tx
+        from .db import make_engine, project_tx, register_project
         from .store import TableStore
 
         project = config.projects.get(args.project)
@@ -96,6 +96,9 @@ def main(argv: list[str] | None = None) -> int:
             print("-- then run: offlinesync-server table-setup ... --apply  (adds versions to existing rows)")
             return 0
         with project_tx(engine, project.id, statement_timeout_ms=0) as conn:
+            # The backfill registers existing rows' scopes, which belong to the project: setup can run
+            # before the server has ever started on this database.
+            register_project(conn, project.id, project.name)
             for stmt in statements:
                 conn.execute(text(stmt))
         with project_tx(engine, project.id) as conn:

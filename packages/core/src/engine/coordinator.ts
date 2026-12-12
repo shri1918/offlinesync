@@ -84,6 +84,9 @@ export class SyncCoordinator {
     return this.running;
   }
 
+  /** Resolves once this context knows whether it leads (or a platform without that signal is assumed). */
+  leadershipSettled: Promise<void> = Promise.resolve();
+
   start(): void {
     if (this.running) return;
     this.running = true;
@@ -128,19 +131,43 @@ export class SyncCoordinator {
 
     if (platform.acquireLeadership) {
       this.setLeader(false);
+      let settle: () => void = () => undefined;
+      this.leadershipSettled = new Promise<void>((resolve) => (settle = resolve));
       this.unsubscribers.push(
-        platform.acquireLeadership(`offlinesync:${this.name}`, () => {
-          if (!this.running) return;
-          this.setLeader(true);
-          // The previous leader is gone, so its leases can be taken over at once.
-          void this.reclaimForeignLeases().then(() => this.request('startup'));
-        }),
+        platform.acquireLeadership(
+          `offlinesync:${this.name}`,
+          () => {
+            settle();
+            if (!this.running) return;
+            this.setLeader(true);
+            // The previous leader is gone, so its leases can be taken over at once.
+            void this.reclaimForeignLeases().then(() => this.request('startup'));
+          },
+          settle,
+        ),
       );
     } else {
       this.setLeader(true);
+      this.leadershipSettled = Promise.resolve();
       void this.request('startup');
     }
     this.scheduleInterval();
+    void this.checkStorage();
+  }
+
+  private async checkStorage(): Promise<void> {
+    if (!this.ctx.platform.checkStorage) return;
+    try {
+      const info = await this.ctx.platform.checkStorage();
+      const details = { persisted: info.persisted, usage: info.usage, quota: info.quota };
+      if (info.persisted === false)
+        this.ctx.emitter.emit('storageWarning', { kind: 'notPersistent', details });
+      if (info.usage !== null && info.quota !== null && info.quota > 0 && info.usage / info.quota > 0.8) {
+        this.ctx.emitter.emit('storageWarning', { kind: 'quotaLow', details });
+      }
+    } catch (error) {
+      this.reportError(error, 'local');
+    }
   }
 
   async stop(): Promise<void> {

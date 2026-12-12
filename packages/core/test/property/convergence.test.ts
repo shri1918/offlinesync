@@ -107,8 +107,8 @@ function faultFor(kind: SyncFault, server: MemoryServer): (req: FaultRequest) =>
   }
 }
 
-function rows<T>(d: Device, store: 'records' | 'cursors' | 'operations'): T[] {
-  return [...(d.db.tables.get(store)?.values() ?? [])] as T[];
+async function rows<T>(d: Device, store: 'records' | 'cursors' | 'operations'): Promise<T[]> {
+  return (await d.adapter.transaction('readonly', [store], (tx) => tx.query(store))) as T[];
 }
 
 function cursorSeq(c: CursorRow | undefined): number {
@@ -118,11 +118,11 @@ function cursorSeq(c: CursorRow | undefined): number {
 }
 
 /** I3: every server change at or below the device's cursor is reflected in its shadow. */
-function checkCursorSafety(server: MemoryServer, d: Device): void {
-  const cursor = rows<CursorRow>(d, 'cursors').find((c) => c.scope === 'ws:1');
+async function checkCursorSafety(server: MemoryServer, d: Device): Promise<void> {
+  const cursor = (await rows<CursorRow>(d, 'cursors')).find((c) => c.scope === 'ws:1');
   if (!cursor || cursor.resync) return;
   const seq = cursorSeq(cursor);
-  const local = new Map(rows<RecordRow>(d, 'records').map((r) => [`${r.entity}/${r.id}`, r]));
+  const local = new Map((await rows<RecordRow>(d, 'records')).map((r) => [`${r.entity}/${r.id}`, r]));
   for (const rec of server.records('ws:1')) {
     if (rec.lastSeq > seq) continue;
     const row = local.get(`${rec.entity}/${rec.id}`);
@@ -162,7 +162,7 @@ async function runProgram(
     devices.push(await makeDevice(server, name, { seed: seed + devices.length }));
   /** Ops each device must still hold (none are pruned or discarded in this test). */
   const expectedOps = [0, 0, 0];
-  const opCount = (d: Device) => rows(d, 'operations').length;
+  const opCount = async (d: Device) => (await rows(d, 'operations')).length;
 
   const pickRecord = async (d: Device, pick: number): Promise<string | undefined> => {
     const docs = await d.sync.collection('tasks').find();
@@ -172,7 +172,7 @@ async function runProgram(
   for (const a of actions) {
     let d = devices[a.d]!;
     d.fault = () => ({ type: 'offline' }); // writes never trigger network by themselves in the test clock
-    const before = opCount(d);
+    const before = await opCount(d);
     switch (a.t) {
       case 'create':
         await d.sync.collection('tasks').create({ title: a.title, status: 'open' });
@@ -209,15 +209,15 @@ async function runProgram(
         break;
     }
     if (a.t === 'create' || a.t === 'update' || a.t === 'delete') {
-      const delta = opCount(d) - before;
+      const delta = (await opCount(d)) - before;
       expect([0, 1], 'a local write adds exactly one op, or none if it was rejected').toContain(delta);
       if (a.t === 'create') expect(delta).toBe(1);
       expectedOps[a.d]! += delta;
     }
     // I1 (continuous): ops are never lost, whatever happened.
-    expect(opCount(d), `ops on ${d.name}`).toBe(expectedOps[a.d]);
+    expect(await opCount(d), `ops on ${d.name}`).toBe(expectedOps[a.d]);
     checkAtMostOnce(server);
-    if (a.t === 'sync' && a.fault === 'none') checkCursorSafety(server, d);
+    if (a.t === 'sync' && a.fault === 'none') await checkCursorSafety(server, d);
   }
 
   // Quiescence: no faults; sync and resolve conflicts until nothing is left to do.
@@ -231,7 +231,7 @@ async function runProgram(
       for (const c of await d.sync.conflicts.list()) {
         rng = (rng * 1103515245 + 12345) >>> 0;
         const choice = rng % 3;
-        const before = opCount(d);
+        const before = await opCount(d);
         await d.sync.conflicts.resolve(
           c.id,
           choice === 0
@@ -240,7 +240,7 @@ async function runProgram(
               ? { keep: 'remote' }
               : { merge: { notes: `merged-${c.id}` } },
         );
-        expectedOps[i]! += opCount(d) - before;
+        expectedOps[i]! += (await opCount(d)) - before;
         work = true;
       }
       const s = d.sync.status.get();
@@ -266,7 +266,7 @@ async function runProgram(
       failedCount: 0,
     });
     // I1: every op is held, and every acknowledged non-superseded op was applied on the server exactly once.
-    const ops = rows<{ opId: string; state: string; outcome: string | null }>(d, 'operations');
+    const ops = await rows<{ opId: string; state: string; outcome: string | null }>(d, 'operations');
     expect(ops.length).toBe(expectedOps[i]);
     for (const op of ops) {
       expect(op.state, `op ${op.opId} on ${d.name}`).toBe('acknowledged');
@@ -277,7 +277,7 @@ async function runProgram(
     // I4: convergence.
     const docs = (await d.sync.collection('tasks').find()).sort((x, y) => (x.id < y.id ? -1 : 1));
     expect(docs, `${d.name} converged to the server state`).toEqual(serverDocs);
-    checkCursorSafety(server, d);
+    await checkCursorSafety(server, d);
   }
   for (const d of devices) await d.stop();
 }

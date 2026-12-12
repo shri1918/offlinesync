@@ -179,6 +179,17 @@ def project_tx(engine: Engine, project_id: str, statement_timeout_ms: int = 15_0
         yield conn
 
 
+def register_project(conn: Connection, project_id: str, name: str) -> None:
+    """Creates or renames the project's row; everything else of a project references it."""
+    conn.execute(
+        text(
+            "INSERT INTO projects (id, name) VALUES (:p, :n) "
+            "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name"
+        ),
+        {"p": project_id, "n": name},
+    )
+
+
 def check_role_is_restricted(engine: Engine) -> tuple[bool, str]:
     """Row-level security does not apply to superusers or roles with BYPASSRLS."""
     with engine.connect() as conn:

@@ -1,4 +1,6 @@
-import type { MemoryDatabase, OfflineSync, Schema, SyncEventMap } from '@offlinesync/core';
+import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
+import type { OfflineSync, Schema, StorageAdapter, SyncEventMap } from '@offlinesync/core';
+import { indexedDBAdapter } from '@offlinesync/web';
 import {
   createMemoryDatabase,
   createOfflineSync,
@@ -38,10 +40,39 @@ export const schema = defineSchema({
 
 export type TestSchema = typeof schema;
 
+/** Persistent storage of one simulated device; `create()` opens it again after a restart. */
+export interface StorageHandle {
+  kind: 'memory' | 'indexeddb';
+  create(): StorageAdapter;
+}
+
+export function memoryStorage(): StorageHandle {
+  const database = createMemoryDatabase();
+  return { kind: 'memory', create: () => memoryAdapter({ database }) };
+}
+
+let idbCounter = 0;
+export function indexedDBStorage(): StorageHandle {
+  const factory = new IDBFactory();
+  const name = `device-${idbCounter++}`;
+  return {
+    kind: 'indexeddb',
+    create: () => indexedDBAdapter({ name, indexedDB: factory, keyRange: IDBKeyRange }),
+  };
+}
+
+/**
+ * Storage used by the engine tests. OFFLINESYNC_TEST_STORAGE=indexeddb runs every engine test, scenario
+ * and property test on the IndexedDB adapter (fake-indexeddb) instead of the in-memory adapter.
+ */
+export function defaultStorage(): StorageHandle {
+  return process.env['OFFLINESYNC_TEST_STORAGE'] === 'indexeddb' ? indexedDBStorage() : memoryStorage();
+}
+
 export interface Device<S extends Schema = TestSchema> {
   name: string;
   sync: OfflineSync<S>;
-  db: MemoryDatabase;
+  storage: StorageHandle;
   adapter: CrashingAdapter;
   platform: TestPlatform;
   clock: ManualClock;
@@ -57,7 +88,7 @@ export interface Device<S extends Schema = TestSchema> {
 export interface DeviceOptions<S extends Schema> {
   schema?: S;
   scopes?: string[];
-  db?: MemoryDatabase;
+  storage?: StorageHandle;
   token?: string | null;
   refreshAuth?: () => void | Promise<void>;
   seed?: number;
@@ -88,8 +119,8 @@ export async function makeDevice<S extends Schema = TestSchema>(
   name: string,
   opts: DeviceOptions<S> = {},
 ): Promise<Device<S>> {
-  const db = opts.db ?? createMemoryDatabase();
-  const adapter = crashingAdapter(memoryAdapter({ database: db }));
+  const storage = opts.storage ?? defaultStorage();
+  const adapter = crashingAdapter(storage.create());
   const clock = manualClock(Date.UTC(2026, 0, 1) + (opts.clockOffsetMs ?? 0));
   const platform = testPlatform({
     clock,
@@ -98,7 +129,7 @@ export async function makeDevice<S extends Schema = TestSchema>(
   });
   const device = {
     name,
-    db,
+    storage,
     adapter,
     platform,
     clock,
@@ -148,7 +179,7 @@ export async function makeDevice<S extends Schema = TestSchema>(
     await device.stop();
     return makeDevice<S>(server, name, {
       ...opts,
-      db,
+      storage,
       // A restarted process gets fresh randomness (a reused seed would regenerate the same ids).
       seed: (opts.seed ?? 0) * 7919 + seedCounter++,
       fault: device.fault,

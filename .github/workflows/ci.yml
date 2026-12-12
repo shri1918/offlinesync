@@ -26,6 +26,8 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
+      # The engine, scenario and property tests again, on the IndexedDB adapter (fake-indexeddb).
+      - run: pnpm test:idb
 
   python:
     runs-on: ubuntu-latest
@@ -81,6 +83,52 @@ jobs:
       - run: (cd server/python && uv sync --frozen)
       - run: ./scripts/test-python-server.sh
 
+  browser:
+    # Real browsers: IndexedDB adapter conformance + browser platform, then the example apps end to end
+    # against PostgreSQL and the Python server (offline writes, reload offline, conflicts, multiple tabs).
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      OFFLINESYNC_TEST_ADMIN_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+      PGPASSWORD: postgres
+      BROWSERS: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.14'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - run: (cd server/python && uv sync --frozen)
+      - run: pnpm build
+      - run: pnpm test:browser
+      - run: pnpm test:e2e:web
+      - run: pnpm test:e2e:nextjs
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: |
+            examples/*/test-results
+            examples/*/playwright-report
+          retention-days: 7
+
   docker:
     # Builds the server image and runs the conformance suite against the Compose stack.
     runs-on: ubuntu-latest
@@ -110,3 +158,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:property
+      - run: OFFLINESYNC_TEST_STORAGE=indexeddb pnpm test:property

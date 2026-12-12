@@ -1,0 +1,31 @@
+{
+  "name": "@offlinesync/react",
+  "version": "0.0.0",
+  "description": "Optional React hooks and provider for OfflineSync.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/react"
+  },
+  "dependencies": {
+    "@offlinesync/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  }
+}

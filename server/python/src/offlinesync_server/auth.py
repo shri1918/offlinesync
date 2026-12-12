@@ -10,6 +10,7 @@ from __future__ import annotations
 import fnmatch
 import importlib
 import ipaddress
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -66,13 +67,20 @@ def _bearer(request: RequestInfo) -> str:
 class JwtAuthenticator:
     """Validates JWTs from any OIDC provider (via JWKS URL) or with a configured key.
 
-    Options: jwks_url | public_key (PEM) | public_key_file | secret (HS256, explicit opt-in),
-    issuer, audience, algorithms, leeway_seconds (default 30), subject_claim (default "sub").
+    Options: jwks_url | public_key (PEM) | public_key_file | secret_env (name of the environment variable
+    holding an HS256 secret) | secret (HS256 inline; prefer secret_env so the secret stays out of the
+    config file), issuer, audience, algorithms, leeway_seconds (default 30), subject_claim (default "sub").
     """
 
     ASYMMETRIC = ("RS256", "RS384", "RS512", "PS256", "ES256", "ES384", "EdDSA")
 
-    def __init__(self, options: Mapping[str, Any]) -> None:
+    def __init__(self, options: Mapping[str, Any], env: Mapping[str, str] | None = None) -> None:
+        if "secret_env" in options:
+            name = str(options["secret_env"])
+            value = (os.environ if env is None else env).get(name)
+            if not value:
+                raise ValueError(f"jwt secret_env: environment variable {name} is not set")
+            options = {**{k: v for k, v in options.items() if k != "secret_env"}, "secret": value}
         self.issuer: str | None = options.get("issuer")
         self.audience: str | None = options.get("audience")
         self.leeway = float(options.get("leeway_seconds", 30))

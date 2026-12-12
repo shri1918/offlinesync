@@ -461,6 +461,35 @@ def test_table_setup_cli(
     assert "is ready" in capsys.readouterr().out
 
 
+def test_table_setup_on_a_database_the_server_never_started_on(
+    engine: Any, config_dir: Path, database_url: str, clean: None, monkeypatch: Any, capsys: Any
+) -> None:
+    from offlinesync_server.cli import main
+
+    with engine.begin() as conn:
+        conn.execute(text("DROP TABLE IF EXISTS app_tasks, app_notes"))
+        conn.execute(text(APP_DDL))
+    sql(
+        engine,
+        "INSERT INTO app_tasks (id, workspace_id, title) VALUES "
+        "('00000000-0000-7000-8000-0000000000a1', 42, 'before setup')",
+    )
+    raw = {"projects": [copy.deepcopy(MAPPED_PROJECT)]}
+    del raw["projects"][0]["entities"]["notes"]
+    (config_dir / "offlinesync.toml").write_text(_toml(raw))
+    monkeypatch.setenv("OFFLINESYNC_DATABASE_URL", database_url)
+    monkeypatch.setenv("OFFLINESYNC_CONFIG", str(config_dir / "offlinesync.toml"))
+    monkeypatch.setenv("OFFLINESYNC_ENV", "development")
+    try:
+        assert main(["table-setup", "--project", "mapped", "--entity", "tasks", "--apply"]) == 0
+        assert "1 existing row(s) backfilled" in capsys.readouterr().out
+        row = sql(engine, "SELECT os_version, os_last_seq FROM app_tasks").one()
+        assert row.os_version == 1 and row.os_last_seq == 1
+    finally:
+        with engine.begin() as conn:
+            conn.execute(text("DROP TABLE IF EXISTS app_tasks, app_notes"))
+
+
 def _toml(data: dict[str, Any]) -> str:
     """Tiny TOML writer for the test config (nested tables and scalars only)."""
     out: list[str] = []
