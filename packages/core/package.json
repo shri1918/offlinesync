@@ -1,0 +1,28 @@
+{
+  "name": "@offlinesync/core",
+  "version": "0.0.0",
+  "description": "OfflineSync sync engine: local collections, operation queue, push/pull, conflicts, retry.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/core"
+  },
+  "dependencies": {
+    "@offlinesync/protocol": "workspace:*"
+  }
+}

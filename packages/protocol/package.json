@@ -1,0 +1,25 @@
+{
+  "name": "@offlinesync/protocol",
+  "version": "0.0.0",
+  "description": "Wire types, error codes and validators for the OfflineSync sync protocol v1.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/protocol"
+  }
+}

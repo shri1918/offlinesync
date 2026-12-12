@@ -1,0 +1,64 @@
+export type Unsubscribe = () => void;
+
+export interface BroadcastPort {
+  post(message: unknown): void;
+  onMessage(cb: (message: unknown) => void): Unsubscribe;
+  close(): void;
+}
+
+export interface Timers {
+  setTimeout(fn: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+/**
+ * Everything the sync core needs from its runtime. Browser and React Native implementations live in
+ * @offlinesync/web and @offlinesync/react-native; `minimalPlatform()` works anywhere with WebCrypto.
+ */
+export interface Platform {
+  /** `true`/`false` when the platform knows; `'unknown'` otherwise. Treated as a hint only. */
+  onConnectivityChange?(cb: (online: boolean | 'unknown') => void): Unsubscribe;
+  isOnline?(): boolean | 'unknown';
+  onForeground?(cb: () => void): Unsubscribe;
+  onBackground?(cb: () => void): Unsubscribe;
+  /**
+   * Leader election across tabs/processes sharing the same storage. `onAcquired` is called when this
+   * context becomes the leader; it stays leader until the returned function is called or it dies.
+   * Platforms without this capability make every context a leader (correctness does not depend on it).
+   */
+  acquireLeadership?(name: string, onAcquired: () => void): Unsubscribe;
+  broadcast?(channel: string): BroadcastPort;
+  /**
+   * True when only one context can use the storage at a time (e.g. a React Native app). In-flight leases
+   * left by a previous run are then reclaimed at startup instead of waiting for them to expire.
+   */
+  exclusive?: boolean;
+  randomBytes(n: number): Uint8Array;
+  now(): number;
+  timers: Timers;
+}
+
+interface CryptoLike {
+  getRandomValues<T extends ArrayBufferView>(array: T): T;
+}
+
+export function webCryptoRandomBytes(n: number): Uint8Array {
+  const c = (globalThis as { crypto?: CryptoLike }).crypto;
+  if (!c?.getRandomValues) {
+    throw new Error('No secure random source: globalThis.crypto.getRandomValues is unavailable');
+  }
+  return c.getRandomValues(new Uint8Array(n));
+}
+
+/** Platform with no lifecycle events, global timers and WebCrypto randomness (Node 20+, browsers, workers). */
+export function minimalPlatform(overrides: Partial<Platform> = {}): Platform {
+  return {
+    randomBytes: webCryptoRandomBytes,
+    now: () => Date.now(),
+    timers: {
+      setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms),
+      clearTimeout: (h) => globalThis.clearTimeout(h as ReturnType<typeof globalThis.setTimeout>),
+    },
+    ...overrides,
+  };
+}

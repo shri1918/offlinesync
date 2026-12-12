@@ -1,0 +1,17 @@
+{
+  "//": "Type-checks every package's sources and tests together against sources (no build needed). Builds use packages/*/tsconfig.build.json.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "paths": {
+      "@offlinesync/protocol": ["./packages/protocol/src/index.ts"],
+      "@offlinesync/core": ["./packages/core/src/index.ts"],
+      "@offlinesync/testing": ["./packages/testing/src/index.ts"]
+    },
+    "types": ["node"]
+  },
+  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "vitest.config.ts"]
+}

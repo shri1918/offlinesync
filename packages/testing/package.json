@@ -1,0 +1,29 @@
+{
+  "name": "@offlinesync/testing",
+  "version": "0.0.0",
+  "description": "Test harness for OfflineSync: in-process protocol server, fault injection, crash simulation, adapter conformance suite.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/testing"
+  },
+  "dependencies": {
+    "@offlinesync/protocol": "workspace:*",
+    "@offlinesync/core": "workspace:*"
+  }
+}
