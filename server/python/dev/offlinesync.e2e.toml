@@ -1,0 +1,59 @@
+# Configuration used by scripts/test-python-server.sh: the development project ("dev", generic record
+# store) plus a project whose entity lives in an existing application table ("mapped", see ADR-0015).
+# The script creates the table and runs `table-setup --apply` before starting the server.
+
+[[projects]]
+id = "dev"
+name = "Development"
+
+[projects.auth]
+type = "dev"
+
+[projects.authorization]
+type = "static"
+
+[projects.authorization.grants.alice]
+"conf:*" = "readwrite"
+"e2e:*" = "readwrite"
+
+[projects.authorization.grants.bob]
+"conf:*" = "readwrite"
+"e2e:*" = "readwrite"
+
+[projects.authorization.grants.rita]
+"conf:*" = "read"
+
+[projects.entities.tasks]
+
+[projects.limits]
+rate_per_second = 0
+
+[[projects]]
+id = "mapped"
+name = "Existing table"
+
+[projects.auth]
+type = "dev"
+
+[projects.authorization]
+type = "static"
+
+[projects.authorization.grants.alice]
+"conf:*" = "readwrite"
+"e2e:*" = "readwrite"
+
+[projects.authorization.grants.bob]
+"conf:*" = "readwrite"
+"e2e:*" = "readwrite"
+
+[projects.authorization.grants.rita]
+"conf:*" = "read"
+
+[projects.entities.tasks.table]
+name = "public.e2e_tasks"
+id_column = "id"
+scope_column = "scope_key"
+fields = { title = "title", n = "n", status = "status", other = "other", notes = "notes" }
+
+[projects.limits]
+rate_per_second = 0

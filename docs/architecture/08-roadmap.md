@@ -38,7 +38,7 @@ Exit: conformance suite green; SDK `core` ↔ real server end-to-end tests green
 
 Outcome: conformance and SDK end-to-end suites green against the Python server and PostgreSQL, with fault injection at the HTTP-client level (lost responses, duplicates, corrupt bodies, crashes). Toxiproxy network-level faults (latency, resets mid-transfer) are not set up yet; they move to the Phase 7 chaos suite. The Docker image is built and tested in CI only (Docker Hub is not reachable from the environment Phase 3 was built in).
 
-## Phase 3b — Existing tables (Q1) · M
+## Phase 3b — Existing tables (Q1) · M — ✅ done (ADR-0015)
 
 - `TableRecordStore`: sync an entity to a developer-owned PostgreSQL table with added `os_*` columns, behind the same push/pull/conflict engine
 - Migration helper to add the columns; conformance and e2e suites run against a mapped-table configuration

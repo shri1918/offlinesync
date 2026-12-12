@@ -29,20 +29,31 @@ protocolConformance(
 );
 
 const url = process.env['OFFLINESYNC_SERVER_URL'];
+// One run per project, e.g. "dev,mapped" (generic store and existing-table store).
+const projects = (
+  process.env['OFFLINESYNC_SERVER_PROJECTS'] ??
+  process.env['OFFLINESYNC_SERVER_PROJECT'] ??
+  'dev'
+)
+  .split(',')
+  .map((p) => p.trim())
+  .filter(Boolean);
 if (url) {
-  protocolConformance(
-    {
-      name: url,
-      baseUrl: url.replace(/\/+$/, ''),
-      project: process.env['OFFLINESYNC_SERVER_PROJECT'] ?? 'dev',
-      scope: process.env['OFFLINESYNC_CONFORMANCE_SCOPE'] ?? 'conf:a',
-      entity: process.env['OFFLINESYNC_CONFORMANCE_ENTITY'] ?? 'tasks',
-      tokens: {
-        writer: process.env['OFFLINESYNC_TOKEN_WRITER'] ?? 'alice',
-        reader: process.env['OFFLINESYNC_TOKEN_READER'] ?? 'rita',
-        outsider: process.env['OFFLINESYNC_TOKEN_OUTSIDER'] ?? 'otto',
+  for (const project of projects) {
+    protocolConformance(
+      {
+        name: `${url} (project ${project})`,
+        baseUrl: url.replace(/\/+$/, ''),
+        project,
+        scope: process.env['OFFLINESYNC_CONFORMANCE_SCOPE'] ?? 'conf:a',
+        entity: process.env['OFFLINESYNC_CONFORMANCE_ENTITY'] ?? 'tasks',
+        tokens: {
+          writer: process.env['OFFLINESYNC_TOKEN_WRITER'] ?? 'alice',
+          reader: process.env['OFFLINESYNC_TOKEN_READER'] ?? 'rita',
+          outsider: process.env['OFFLINESYNC_TOKEN_OUTSIDER'] ?? 'otto',
+        },
       },
-    },
-    { describe, it },
-  );
+      { describe, it },
+    );
+  }
 }

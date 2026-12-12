@@ -21,7 +21,7 @@ from .auth import AuthError, Principal, RequestInfo, build_authenticator, build_
 from .config import AppConfig, Settings
 from .db import check_role_is_restricted, make_engine, project_tx
 from .protocol import PROTOCOL_VERSION, JsonObject, ProtocolError, is_valid_id
-from .service import ProjectRuntime, audit, bind_device, log_request, pull, push, status
+from .service import ProjectRuntime, attach_stores, audit, bind_device, log_request, pull, push, status
 
 log = logging.getLogger("offlinesync.app")
 
@@ -93,6 +93,7 @@ def create_app(settings: Settings, config: AppConfig, engine: Engine | None = No
                     "isolate projects. Use a dedicated role, or set OFFLINESYNC_REQUIRE_RLS=false (not recommended)."
                 )
             for pid, rt in runtimes.items():
+                attach_stores(engine, rt)
                 with project_tx(engine, pid) as conn:
                     conn.execute(
                         text(

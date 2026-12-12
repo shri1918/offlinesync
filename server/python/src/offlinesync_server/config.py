@@ -73,6 +73,42 @@ class Settings:
         )
 
 
+IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,62}$")
+FIELD_RE = re.compile(r"^[A-Za-z0-9_\-:.]{1,128}$")
+RESERVED_COLUMNS = ("os_version", "os_last_seq", "os_field_meta", "os_scope")
+
+
+@dataclass(frozen=True)
+class TableMapping:
+    """Sync an entity into an existing application table (Phase 3b, ADR-0015)."""
+
+    #: "schema.table" or "table"
+    table: str
+    id_column: str
+    #: record field -> table column; only these columns are ever read or written
+    fields: dict[str, str]
+    #: column holding the scope; None means the added `os_scope` column holds it
+    scope_column: str | None = None
+    #: scope = scope_prefix + text of scope_column (e.g. "workspace:" + workspace_id)
+    scope_prefix: str = ""
+
+    @property
+    def schema_name(self) -> str:
+        return self.table.split(".", 1)[0] if "." in self.table else "public"
+
+    @property
+    def table_name(self) -> str:
+        return self.table.split(".", 1)[1] if "." in self.table else self.table
+
+    @property
+    def qualified(self) -> str:
+        return f'"{self.schema_name}"."{self.table_name}"'
+
+    @property
+    def column_to_field(self) -> dict[str, str]:
+        return {c: f for f, c in self.fields.items()}
+
+
 @dataclass(frozen=True)
 class EntityConfig:
     name: str
@@ -82,6 +118,8 @@ class EntityConfig:
     field_groups: tuple[tuple[str, ...], ...] = ()
     #: JSON Schema the full record must satisfy (after merging), or None.
     json_schema: dict[str, Any] | None = None
+    #: Store records in an existing table instead of the generic sync_records table.
+    table: TableMapping | None = None
 
 
 @dataclass(frozen=True)
@@ -134,6 +172,47 @@ def _str_tuple(value: Any, what: str) -> tuple[str, ...]:
     return tuple(value)
 
 
+def _table_mapping(entity: str, raw: Any) -> TableMapping:
+    at = f"entities.{entity}.table"
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{at} must be a table with name, id_column and fields")
+    name = raw.get("name")
+    if (
+        not isinstance(name, str)
+        or not all(IDENT_RE.match(p) for p in name.split("."))
+        or name.count(".") > 1
+    ):
+        raise ConfigError(f"{at}.name must be 'table' or 'schema.table' (letters, digits, underscores)")
+    id_column = raw.get("id_column", "id")
+    fields = raw.get("fields")
+    if not isinstance(fields, dict) or not fields:
+        raise ConfigError(f"{at}.fields must map record fields to columns (only listed columns are synced)")
+    scope_column = raw.get("scope_column")
+    prefix = raw.get("scope_prefix", "")
+    if not isinstance(prefix, str):
+        raise ConfigError(f"{at}.scope_prefix must be a string")
+    special = [c for c in (id_column, scope_column) if c is not None]
+    for c in special:
+        if not isinstance(c, str) or not IDENT_RE.match(c) or c in RESERVED_COLUMNS:
+            raise ConfigError(f"{at}: invalid column name {c!r}")
+    seen: set[str] = set()
+    for field_name, column in fields.items():
+        if field_name == "id" or field_name.startswith("_os") or not FIELD_RE.match(field_name):
+            raise ConfigError(f"{at}.fields: invalid field name {field_name!r}")
+        if not isinstance(column, str) or not IDENT_RE.match(column) or column in RESERVED_COLUMNS:
+            raise ConfigError(f"{at}.fields.{field_name}: invalid column name {column!r}")
+        if column in special:
+            raise ConfigError(
+                f"{at}.fields.{field_name}: the id and scope columns cannot be synced as fields"
+            )
+        if column in seen:
+            raise ConfigError(f"{at}.fields: column {column!r} is mapped twice")
+        seen.add(column)
+    return TableMapping(
+        table=name, id_column=id_column, fields=dict(fields), scope_column=scope_column, scope_prefix=prefix
+    )
+
+
 def _entity(name: str, raw: dict[str, Any], base_dir: Path) -> EntityConfig:
     if not NAME_RE.match(name):
         raise ConfigError(f"invalid entity name {name!r}")
@@ -157,8 +236,10 @@ def _entity(name: str, raw: dict[str, Any], base_dir: Path) -> EntityConfig:
         from jsonschema import Draft202012Validator
 
         Draft202012Validator.check_schema(schema)
+    table = _table_mapping(name, raw.get("table")) if "table" in raw else None
     return EntityConfig(
         name=name,
+        table=table,
         conflict=conflict,
         on_delete_update=odu,
         read_only_fields=_str_tuple(raw.get("read_only_fields", []), f"entities.{name}.read_only_fields"),
@@ -199,23 +280,30 @@ def parse_config(data: dict[str, Any], base_dir: Path, environment: str) -> AppC
         entities_raw = p.get("entities") or {}
         if not isinstance(entities_raw, dict) or not entities_raw:
             raise ConfigError(f"projects.{pid}.entities must define at least one entity")
+        entities = {n: _entity(n, dict(e), base_dir) for n, e in entities_raw.items()}
         limits_raw = p.get("limits") or {}
         try:
             limits = Limits(**limits_raw)
         except TypeError as exc:
             raise ConfigError(f"projects.{pid}.limits: {exc}") from exc
+        tables = [e.table.qualified for e in entities.values() if e.table]
+        if len(tables) != len(set(tables)):
+            raise ConfigError(f"projects.{pid}: a table can back only one entity")
         projects[pid] = ProjectConfig(
             id=pid,
             name=str(p.get("name", pid)),
             auth=AuthConfig(type=auth_type, options=auth_raw),
             authorization=AuthorizationConfig(type=authz_type, options=authz_raw),
-            entities={n: _entity(n, dict(e), base_dir) for n, e in entities_raw.items()},
+            entities=entities,
             min_client_schema_version=int(p.get("min_client_schema_version", 1)),
             current_schema_version=int(p.get("current_schema_version", 1)),
             cors_origins=_str_tuple(p.get("cors_origins", []), f"projects.{pid}.cors_origins"),
             limits=limits,
             admin_show_record_values=bool(p.get("admin_show_record_values", False)),
         )
+    all_tables = [e.table.qualified for p in projects.values() for e in p.entities.values() if e.table]
+    if len(all_tables) != len(set(all_tables)):
+        raise ConfigError("a table can back only one entity of one project")
     return AppConfig(projects=projects)
 
 

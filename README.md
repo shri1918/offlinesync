@@ -8,7 +8,7 @@ No paid tiers, no managed cloud, no mandatory external services. You host the se
 
 ## Status
 
-**Phase 3 complete: core SDK + reference server.** The TypeScript SDK (`@offlinesync/protocol`, `core`, `testing`) and the self-hosted FastAPI + PostgreSQL server work end to end, verified by a protocol conformance suite and SDK end-to-end tests against the real server. There is no IndexedDB adapter or React hooks yet (Phase 4). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+**Phases 1–3b complete: core SDK + reference server, including sync into existing tables.** The TypeScript SDK (`@offlinesync/protocol`, `core`, `testing`) and the self-hosted FastAPI + PostgreSQL server work end to end, verified by a protocol conformance suite and SDK end-to-end tests against the real server. The server can keep records in its own table or sync directly into your existing PostgreSQL tables. There is no IndexedDB adapter or React hooks yet (Phase 4). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
 
 Run the server locally: `docker compose -f docker/compose.yml up --build` (see [docs/guides/server.md](docs/guides/server.md)).
 

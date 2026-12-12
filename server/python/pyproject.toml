@@ -49,6 +49,9 @@ ignore = ["S101", "E501"]  # line length is handled by `ruff format`; long SQL s
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "BLE"]
 "src/offlinesync_server/migrations/**" = ["E501"]
+# Table and column names in store.py come only from the project config, where they must match
+# ^[A-Za-z_][A-Za-z0-9_]{0,62}$ (config.IDENT_RE), and are always double-quoted. Values are bound parameters.
+"src/offlinesync_server/store.py" = ["S608"]
 
 [tool.mypy]
 strict = true

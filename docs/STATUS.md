@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **3 — Reference server (complete, awaiting review)** · Next: Phase 3b, sync into existing tables; then Phase 4, web
+Last updated: 2026-12-12 · Current phase: **3b — Existing tables (complete, awaiting review)** · Next: Phase 4, web (IndexedDB adapter, React hooks, examples)
 
 Phase 1's open questions were answered with the recommended defaults (Q1–Q9 option A) when Phase 2 was started.
 
@@ -14,12 +14,22 @@ Phase 1's open questions were answered with the recommended defaults (Q1–Q9 op
 | Reference server (`server/python`)                        | Implemented                     | FastAPI + PostgreSQL: push/pull/status, conflicts, idempotency, row-level security, JWT/OIDC + custom auth, admin API, retention, CLI. See [guides/server.md](guides/server.md).         |
 | Protocol conformance suite (`tests/protocol-conformance`) | Implemented                     | Black-box suite for any server; SDK end-to-end tests against a real server.                                                                                                              |
 | Docker image + Compose                                    | Written, **not yet built**      | Docker Hub is unreachable where Phase 3 was built; the CI `docker` job builds the image and runs the conformance suite against it. Until that job has passed once, treat it as untested. |
-| Sync into existing tables                                 | Not started                     | Phase 3b. Today the server stores records in its own `sync_records` table.                                                                                                               |
+| Sync into existing tables                                 | Implemented                     | Map an entity to your own PostgreSQL table; your backend's own writes are synced too. See [guides/server.md](guides/server.md#syncing-into-your-existing-tables), ADR-0015.              |
 | `@offlinesync/web` (IndexedDB), `react`                   | Not started                     | Phase 4.                                                                                                                                                                                 |
 | `@offlinesync/sqlite`, `react-native`                     | Not started                     | Phase 6.                                                                                                                                                                                 |
 | Dashboard, examples, guides                               | Not started (server guide done) | Phases 4, 5, 7.                                                                                                                                                                          |
 
 Nothing is published to npm or PyPI yet.
+
+## Phase 3b — existing tables
+
+- Entities can be backed by existing application tables: explicit field ↔ column mapping, uuid/text ids, scope from an existing column (with prefix) or an added `os_scope` column.
+- `offlinesync-server table-setup --print | --apply`: adds three bookkeeping columns, an index and a change-tracking trigger, and backfills existing rows. The server refuses to start while a mapped table is not ready for the current mapping.
+- PostgreSQL converts types both ways; creates write only the fields sent, so table defaults apply; constraint and type errors are permanent per-operation rejections.
+- A trigger syncs the application's own inserts, updates (of synced columns only) and deletes, with field-level conflict detection, under the same scope locks as device pushes. Rows moved to another scope become a deletion there and a creation in the new scope.
+- Tombstones for table-backed records live in `sync_tombstones`; retention covers them.
+
+Tests: 21 new pytest tests (62 in total) with realistic tables (UUID ids, integer workspace scope, `date`/`numeric`/`boolean`, unsynced columns, pre-existing rows), including concurrent application and device writers with a reader — which misses 27–30 of 160 records if the engine's scope lock is removed. The conformance suite and the SDK end-to-end tests also run against a mapped-table project (55 tests against the real server; the randomized convergence test passes 100 runs per project).
 
 ## Phase 3 — reference server
 
@@ -93,7 +103,7 @@ Implementation, as of Phase 2:
 
 Server, as of Phase 3:
 
-- Records live in the server's own `sync_records` table (JSONB). Syncing into existing application tables is Phase 3b.
+- Existing tables: `TRUNCATE` and trigger-less bulk loads are not tracked; integer id columns are not supported (devices create ids offline); the mapped table must be in the same database.
 - The rate limiter is per process; a global limit needs the reverse proxy.
 - `sync_operations` grows by one row per client operation and is not pruned (it is the idempotency record); partitioning is a later optimisation.
 - Admins can dismiss conflicts on the server but not edit records; the device keeps its own copy of a conflict until the app resolves it.
