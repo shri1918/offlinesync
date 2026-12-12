@@ -8,7 +8,8 @@ import type { EngineContext } from './context.js';
 import { META } from './context.js';
 import { pullScope } from './pull.js';
 import { claimBatch, pushBatch } from './push.js';
-import { countOps, setMeta } from './records.js';
+import { isAwaitingPull } from '../overlay.js';
+import { countOps, recordKey, setMeta } from './records.js';
 
 export type SyncTrigger =
   'startup' | 'write' | 'online' | 'foreground' | 'interval' | 'retry' | 'manual' | 'remote';
@@ -453,29 +454,41 @@ export class SyncCoordinator {
     await this.refreshCounts();
     let nextRetryAt: number | null = null;
     try {
-      const summary = await this.ctx.storage.transaction('readwrite', ['operations'], async (tx) => {
-        const now = this.ctx.now();
-        // Prune acknowledged ops beyond the retention window / count.
-        const acked = await tx.query('operations', { index: INDEX.opsByState, prefix: ['acknowledged'] });
-        const excess = acked.length - this.ctx.options.acknowledgedRetentionMax;
-        for (let i = 0; i < acked.length; i++) {
-          const op = acked[i];
-          if (!op) continue;
-          if (i < excess || (op.ackedAt ?? 0) < now - this.ctx.options.acknowledgedRetentionMs) {
-            await tx.delete('operations', op.opId);
+      const summary = await this.ctx.storage.transaction(
+        'readwrite',
+        ['operations', 'records'],
+        async (tx) => {
+          const now = this.ctx.now();
+          // Prune acknowledged ops beyond the retention window / count, except ops the local view still
+          // replays because the shadow has not caught up with them (OperationRow.awaitingPull).
+          const acked = await tx.query('operations', { index: INDEX.opsByState, prefix: ['acknowledged'] });
+          const excess = acked.length - this.ctx.options.acknowledgedRetentionMax;
+          for (let i = 0; i < acked.length; i++) {
+            const op = acked[i];
+            if (!op) continue;
+            if (i < excess || (op.ackedAt ?? 0) < now - this.ctx.options.acknowledgedRetentionMs) {
+              if (op.awaitingPull) {
+                const rec = await tx.get(
+                  'records',
+                  recordKey({ scope: op.scope, entity: op.entity, id: op.recordId }),
+                );
+                if (isAwaitingPull(op, rec?.server ?? null)) continue;
+              }
+              await tx.delete('operations', op.opId);
+            }
           }
-        }
-        const retry = await tx.query('operations', { index: INDEX.opsByState, prefix: ['retry'] });
-        let earliest: number | null = null;
-        let maxAttempts = 0;
-        let oldest = Infinity;
-        for (const op of retry) {
-          if (op.nextAttemptAt !== null) earliest = Math.min(earliest ?? Infinity, op.nextAttemptAt);
-          maxAttempts = Math.max(maxAttempts, op.attempts);
-          oldest = Math.min(oldest, op.createdAt);
-        }
-        return { earliest, maxAttempts, oldestAge: now - oldest };
-      });
+          const retry = await tx.query('operations', { index: INDEX.opsByState, prefix: ['retry'] });
+          let earliest: number | null = null;
+          let maxAttempts = 0;
+          let oldest = Infinity;
+          for (const op of retry) {
+            if (op.nextAttemptAt !== null) earliest = Math.min(earliest ?? Infinity, op.nextAttemptAt);
+            maxAttempts = Math.max(maxAttempts, op.attempts);
+            oldest = Math.min(oldest, op.createdAt);
+          }
+          return { earliest, maxAttempts, oldestAge: now - oldest };
+        },
+      );
       nextRetryAt = summary.earliest;
       if (summary.maxAttempts >= this.ctx.options.stallWarningAttempts) {
         this.ctx.emitter.emit('syncStalled', {

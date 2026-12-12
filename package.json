@@ -8,7 +8,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "tsc -b packages/protocol/tsconfig.build.json packages/core/tsconfig.build.json packages/testing/tsconfig.build.json packages/web/tsconfig.build.json packages/react/tsconfig.build.json",
+    "build": "tsc -b packages/protocol/tsconfig.build.json packages/core/tsconfig.build.json packages/testing/tsconfig.build.json packages/sqlite/tsconfig.build.json packages/web/tsconfig.build.json packages/react/tsconfig.build.json packages/react-native/tsconfig.build.json",
     "clean": "node scripts/clean.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/react-web --noEmit && tsc -p examples/nextjs --noEmit && tsc -p dashboard --noEmit",
     "lint": "eslint .",
@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:property": "OFFLINESYNC_PROPERTY_RUNS=300 vitest run packages/core/test/property",
-    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:idb",
+    "check": "pnpm build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test && pnpm test:idb && pnpm test:sqlite",
     "bench": "node scripts/bench-core.mjs",
     "test:coverage": "vitest run --coverage --coverage.include='packages/*/src/**'",
     "test:browser": "vitest run -c vitest.browser.config.ts",
@@ -26,7 +26,8 @@
     "test:e2e:web": "scripts/with-python-server.sh pnpm --dir examples/react-web exec playwright test",
     "test:e2e:nextjs": "scripts/test-nextjs-example.sh",
     "bench:browser": "BENCH=1 vitest run -c vitest.browser.config.ts --silent=false",
-    "test:e2e:dashboard": "scripts/test-dashboard.sh"
+    "test:e2e:dashboard": "scripts/test-dashboard.sh",
+    "test:sqlite": "OFFLINESYNC_TEST_STORAGE=sqlite vitest run packages/core"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

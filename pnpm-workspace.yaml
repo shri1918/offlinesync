@@ -2,4 +2,5 @@ packages:
   - packages/*
   - tests/*
   - examples/*
+  - '!examples/react-native'
   - dashboard

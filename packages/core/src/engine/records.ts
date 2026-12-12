@@ -9,9 +9,26 @@ import { META } from './context.js';
 export const recordKey = (k: RecordKey): [string, string, string] => [k.scope, k.entity, k.id];
 
 /** All ops of a record that still matter (everything except acknowledged), in localSeq order. */
+/** Every op of a record, acknowledged ones included. */
+export function opsOf(tx: StorageTx, k: RecordKey): Promise<OperationRow[]> {
+  return tx.query('operations', { index: INDEX.opsByRecord, prefix: [k.scope, k.entity, k.id] });
+}
+
+/** Ops of a record that are not acknowledged yet (unsynced local work). */
 export async function liveOpsOf(tx: StorageTx, k: RecordKey): Promise<OperationRow[]> {
-  const ops = await tx.query('operations', { index: INDEX.opsByRecord, prefix: [k.scope, k.entity, k.id] });
-  return ops.filter((o) => o.state !== 'acknowledged');
+  return (await opsOf(tx, k)).filter((o) => o.state !== 'acknowledged');
+}
+
+/** The server's state supersedes acknowledged ops still waiting for a pull: stop replaying them. */
+export async function settleAwaitingPull(tx: StorageTx, k: RecordKey): Promise<boolean> {
+  let changed = false;
+  for (const op of await opsOf(tx, k)) {
+    if (op.awaitingPull) {
+      await tx.put('operations', { ...op, awaitingPull: false });
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 export interface RefreshOptions {
@@ -34,7 +51,7 @@ export async function refreshRecord(
   const existing = await tx.get('records', recordKey(k));
   const shadow = opts.shadow !== undefined ? opts.shadow : (existing?.server ?? null);
   const resyncGen = opts.resyncGen !== undefined ? opts.resyncGen : (existing?.resyncGen ?? null);
-  const ops = await liveOpsOf(tx, k);
+  const ops = await opsOf(tx, k);
   const row = buildRecordRow(k, shadow, ops, ctx.indexedFields(k.entity), ctx.now(), resyncGen);
   if (row) await tx.put('records', row);
   else if (existing) await tx.delete('records', recordKey(k));

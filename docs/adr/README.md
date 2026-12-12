@@ -20,3 +20,4 @@ Format: context → decision → consequences. Status is **Proposed** until revi
 | [0014](0014-server-implementation-choices.md)    | Server: explicit SQL in a thread pool, forced RLS, TOML config, SHA-256 admin token | Accepted |
 | [0015](0015-existing-tables.md)                  | Sync entities into existing application tables (mapping, trigger, tombstones)       | Accepted |
 | [0016](0016-browser-packages.md)                 | Browser packages: native IndexedDB, browser platform, thin React bindings           | Accepted |
+| [0017](0017-sqlite-and-react-native.md)          | SQLite adapter with small drivers; React Native platform from injected modules      | Accepted |

@@ -26,8 +26,12 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
-      # The engine, scenario and property tests again, on the IndexedDB adapter (fake-indexeddb).
+      # The engine, scenario and property tests again, on the IndexedDB adapter (fake-indexeddb) and on
+      # SQLite files (node:sqlite).
       - run: pnpm test:idb
+      - run: pnpm test:sqlite
+      # Real processes killed with SIGKILL while writing and syncing on SQLite (needs the build).
+      - run: CRASH_ROUNDS=40 pnpm vitest run packages/sqlite/test/crash.test.ts
 
   python:
     runs-on: ubuntu-latest
@@ -83,7 +87,29 @@ jobs:
       - run: (cd server/python && uv sync --frozen)
       - run: ./scripts/test-python-server.sh
 
-  browser:
+  react-native:
+    # The Expo example: type-check against the real React Native / Expo types and bundle it with Metro for
+    # Android and iOS (Hermes). Running it needs a device or emulator, which CI does not have.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: npm ci --no-audit --no-fund
+        working-directory: examples/react-native
+      - run: npx tsc --noEmit
+        working-directory: examples/react-native
+      - run: npx expo export --platform android --platform ios --output-dir dist
+        working-directory: examples/react-native
+        env:
+          CI: '1'
+          EXPO_NO_TELEMETRY: '1'
+
     # Real browsers: IndexedDB adapter conformance + browser platform, then the example apps end to end
     # against PostgreSQL and the Python server (offline writes, reload offline, conflicts, multiple tabs).
     runs-on: ubuntu-latest
@@ -162,3 +188,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:property
       - run: OFFLINESYNC_TEST_STORAGE=indexeddb pnpm test:property
+      - run: OFFLINESYNC_TEST_STORAGE=sqlite pnpm test:property
+      - run: pnpm build && CRASH_ROUNDS=300 pnpm vitest run packages/sqlite/test/crash.test.ts

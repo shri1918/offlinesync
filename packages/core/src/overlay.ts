@@ -57,6 +57,16 @@ export interface RecordKey {
  * Builds the stored record row from its shadow and ALL its non-acknowledged ops (any order).
  * Returns null when nothing is known about the record (no shadow and no ops): the row should be removed.
  */
+/** True for an acknowledged op whose effect the shadow does not include yet. */
+export function isAwaitingPull(op: OperationRow, shadow: Shadow | null): boolean {
+  return (
+    op.state === 'acknowledged' &&
+    op.awaitingPull === true &&
+    op.result !== null &&
+    op.result.version > (shadow?.version ?? 0)
+  );
+}
+
 export function buildRecordRow(
   key: RecordKey,
   shadow: Shadow | null,
@@ -68,9 +78,11 @@ export function buildRecordRow(
   const sorted = [...ops].sort((a, b) => a.localSeq - b.localSeq);
   const unacked = sorted.filter((o) => UNACKNOWLEDGED_STATES.includes(o.state));
   const failed = sorted.filter((o) => o.state === 'failed').length;
-  if (!shadow && unacked.length === 0 && failed === 0) return null;
+  // Acknowledged ops the shadow has not caught up with yet (see OperationRow.awaitingPull).
+  const replay = sorted.filter((o) => UNACKNOWLEDGED_STATES.includes(o.state) || isAwaitingPull(o, shadow));
+  if (!shadow && replay.length === 0 && failed === 0) return null;
 
-  const view = computeLocalView(shadow, unacked);
+  const view = computeLocalView(shadow, replay);
   const row: RecordRow = {
     scope: key.scope,
     entity: key.entity,

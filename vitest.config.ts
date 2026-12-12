@@ -10,6 +10,9 @@ export default defineConfig({
       '@offlinesync/protocol': src('protocol'),
       '@offlinesync/core': src('core'),
       '@offlinesync/testing': src('testing'),
+      '@offlinesync/sqlite/node': src('sqlite', 'node.ts'),
+      '@offlinesync/sqlite': src('sqlite'),
+      '@offlinesync/react-native': src('react-native'),
       '@offlinesync/web': src('web'),
       '@offlinesync/react': src('react', 'index.tsx'),
       '@offlinesync/conformance': fileURLToPath(

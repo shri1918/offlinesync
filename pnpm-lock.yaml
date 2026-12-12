@@ -203,6 +203,18 @@ importers:
         specifier: '>=18.0.0'
         version: 19.3.1
 
+  packages/react-native:
+    dependencies:
+      '@offlinesync/core':
+        specifier: workspace:*
+        version: link:../core
+
+  packages/sqlite:
+    dependencies:
+      '@offlinesync/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/testing:
     dependencies:
       '@offlinesync/core':

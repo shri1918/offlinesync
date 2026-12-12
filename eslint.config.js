@@ -15,6 +15,8 @@ export default tseslint.config(
       '**/playwright-report/**',
       'examples/nextjs/next-env.d.ts',
       'dashboard/next-env.d.ts',
+      // Standalone Expo app with its own dependencies; type-checked and bundled in its own CI job.
+      'examples/react-native/**',
     ],
   },
   js.configs.recommended,
@@ -72,8 +74,8 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
   {
-    // Dev scripts run in Node and report to the terminal.
-    files: ['scripts/**/*.mjs'],
+    // Dev scripts and test child processes run in Node and report to the terminal.
+    files: ['scripts/**/*.mjs', 'packages/*/test/**/*.mjs'],
     languageOptions: { globals: globals.node },
     rules: { 'no-console': 'off' },
   },

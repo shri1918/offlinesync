@@ -4,7 +4,7 @@ import type { ErrorClass } from '../transport/types.js';
 import { classifyError } from '../transport/types.js';
 import type { EngineContext } from './context.js';
 import { META } from './context.js';
-import { getMeta, liveOpsOf, recordKey, refreshRecord, setMeta } from './records.js';
+import { getMeta, liveOpsOf, recordKey, refreshRecord, setMeta, settleAwaitingPull } from './records.js';
 
 export interface PullOutcome {
   pages: number;
@@ -77,8 +77,17 @@ async function applyPage(
         // Resync complete: records of this scope the server no longer returned are gone on the server.
         const rows = await tx.query('records', { prefix: [scope] });
         for (const row of rows) {
-          if (!row.server || row.server.deleted || row.resyncGen === gen) continue;
+          if (row.resyncGen === gen) continue;
           const k = { scope, entity: row.entity, id: row.id };
+          // The record is not on the server: acknowledged ops waiting for a pull are superseded.
+          const settled = await settleAwaitingPull(tx, k);
+          if (!row.server || row.server.deleted) {
+            if (settled) {
+              await refreshRecord(ctx, tx, k);
+              touched.push({ entity: row.entity, id: row.id });
+            }
+            continue;
+          }
           if ((await liveOpsOf(tx, k)).length > 0) {
             // Unsynced local work stays; the server copy is known to be gone (version unknown).
             await refreshRecord(ctx, tx, k, {
@@ -126,6 +135,7 @@ async function dropScope(
     for (const row of await tx.query('records', { prefix: [scope] })) {
       const k = { scope, entity: row.entity, id: row.id };
       if ((await liveOpsOf(tx, k)).length > 0) continue;
+      await settleAwaitingPull(tx, k);
       await tx.delete('records', recordKey(k));
       mark(changed, row.entity, row.id);
       removed++;
