@@ -1,0 +1,166 @@
+import type { MemoryDatabase, OfflineSync, Schema, SyncEventMap } from '@offlinesync/core';
+import {
+  createMemoryDatabase,
+  createOfflineSync,
+  defineSchema,
+  entity,
+  httpTransport,
+  memoryAdapter,
+} from '@offlinesync/core';
+import type {
+  CrashingAdapter,
+  Fault,
+  FaultRequest,
+  ManualClock,
+  MemoryServer,
+  TestPlatform,
+} from '@offlinesync/testing';
+import { crashingAdapter, faultyFetch, manualClock, testPlatform } from '@offlinesync/testing';
+
+export interface Task {
+  title: string;
+  status: 'open' | 'done';
+  projectId?: string | null;
+  rank?: number;
+  notes?: string;
+}
+export interface Project {
+  name: string;
+}
+
+export const schema = defineSchema({
+  version: 1,
+  entities: {
+    tasks: entity<Task>({ indexes: ['status', 'projectId', 'rank'] }),
+    projects: entity<Project>(),
+  },
+});
+
+export type TestSchema = typeof schema;
+
+export interface Device<S extends Schema = TestSchema> {
+  name: string;
+  sync: OfflineSync<S>;
+  db: MemoryDatabase;
+  adapter: CrashingAdapter;
+  platform: TestPlatform;
+  clock: ManualClock;
+  /** Set to inject faults into this device's requests. */
+  fault: (req: FaultRequest) => Fault | null;
+  token: string | null;
+  events: { [K in keyof SyncEventMap]?: SyncEventMap[K][] };
+  /** Simulates killing the app and starting it again over the same persisted data. */
+  restart(options?: { schema?: Schema }): Promise<Device<S>>;
+  stop(): Promise<void>;
+}
+
+export interface DeviceOptions<S extends Schema> {
+  schema?: S;
+  scopes?: string[];
+  db?: MemoryDatabase;
+  token?: string | null;
+  refreshAuth?: () => void | Promise<void>;
+  seed?: number;
+  exclusive?: boolean;
+  clockOffsetMs?: number;
+  pushBatchSize?: number;
+  pullPageSize?: number;
+  fault?: (req: FaultRequest) => Fault | null;
+  requestTimeoutMs?: number;
+}
+
+const EVENTS: (keyof SyncEventMap)[] = [
+  'change',
+  'conflict',
+  'operationFailed',
+  'syncError',
+  'syncStalled',
+  'authRequired',
+  'upgradeRequired',
+  'resyncRequired',
+  'scopeAccessLost',
+];
+
+let seedCounter = 1;
+
+export async function makeDevice<S extends Schema = TestSchema>(
+  server: MemoryServer,
+  name: string,
+  opts: DeviceOptions<S> = {},
+): Promise<Device<S>> {
+  const db = opts.db ?? createMemoryDatabase();
+  const adapter = crashingAdapter(memoryAdapter({ database: db }));
+  const clock = manualClock(Date.UTC(2026, 0, 1) + (opts.clockOffsetMs ?? 0));
+  const platform = testPlatform({
+    clock,
+    seed: opts.seed ?? seedCounter++,
+    exclusive: opts.exclusive ?? true,
+  });
+  const device = {
+    name,
+    db,
+    adapter,
+    platform,
+    clock,
+    fault: opts.fault ?? (() => null),
+    token: opts.token === undefined ? name : opts.token,
+    events: {},
+  } as Device<S>;
+  const fetch = faultyFetch(server.fetch, (req) => device.fault(req));
+  const sync = createOfflineSync({
+    schema: (opts.schema ?? schema) as S,
+    storage: adapter,
+    platform,
+    transport: httpTransport({
+      url: 'https://sync.example.test/sync',
+      project: server.project,
+      fetch,
+      getAuthToken: () => device.token,
+      ...(opts.requestTimeoutMs ? { timeoutMs: opts.requestTimeoutMs } : {}),
+      ...(opts.refreshAuth ? { refreshAuth: opts.refreshAuth } : {}),
+    }),
+    scopes: opts.scopes ?? ['ws:1'],
+    options: {
+      debounceMs: 10,
+      intervalMs: 0,
+      ...(opts.pushBatchSize ? { pushBatchSize: opts.pushBatchSize } : {}),
+      ...(opts.pullPageSize ? { pullPageSize: opts.pullPageSize } : {}),
+      ...(opts.requestTimeoutMs ? { requestTimeoutMs: opts.requestTimeoutMs } : {}),
+    },
+    onListenerError: (e) => {
+      throw e;
+    },
+  });
+  for (const ev of EVENTS) {
+    sync.on(ev, (payload) => {
+      ((device.events[ev] ??= []) as unknown[]).push(payload);
+    });
+  }
+  device.sync = sync;
+  device.stop = async () => {
+    try {
+      await sync.stop();
+    } catch {
+      // a crashed adapter cannot close cleanly; the data that matters is already committed
+    }
+  };
+  device.restart = async (r = {}) => {
+    await device.stop();
+    return makeDevice<S>(server, name, {
+      ...opts,
+      db,
+      // A restarted process gets fresh randomness (a reused seed would regenerate the same ids).
+      seed: (opts.seed ?? 0) * 7919 + seedCounter++,
+      fault: device.fault,
+      token: device.token,
+      ...(r.schema ? { schema: r.schema as S } : {}),
+    });
+  };
+  await sync.start();
+  return device;
+}
+
+/** Runs sync cycles on the given devices, in order, `rounds` times. */
+export async function syncAll(devices: Device<Schema>[], rounds = 2): Promise<void> {
+  for (let i = 0; i < rounds; i++) for (const d of devices) await d.sync.syncNow();
+}
