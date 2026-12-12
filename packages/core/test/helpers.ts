@@ -1,6 +1,11 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import type { OfflineSync, Schema, StorageAdapter, SyncEventMap } from '@offlinesync/core';
 import { indexedDBAdapter } from '@offlinesync/web';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { sqliteAdapter } from '@offlinesync/sqlite';
+import { nodeSqliteDriver } from '@offlinesync/sqlite/node';
 import {
   createMemoryDatabase,
   createOfflineSync,
@@ -42,7 +47,7 @@ export type TestSchema = typeof schema;
 
 /** Persistent storage of one simulated device; `create()` opens it again after a restart. */
 export interface StorageHandle {
-  kind: 'memory' | 'indexeddb';
+  kind: 'memory' | 'indexeddb' | 'sqlite';
   create(): StorageAdapter;
 }
 
@@ -61,12 +66,23 @@ export function indexedDBStorage(): StorageHandle {
   };
 }
 
+let sqliteDir: string | null = null;
+let sqliteCounter = 0;
+/** A SQLite file per simulated device (node:sqlite); restarts reopen the same file. */
+export function sqliteStorage(): StorageHandle {
+  sqliteDir ??= mkdtempSync(join(tmpdir(), 'offlinesync-engine-'));
+  const path = join(sqliteDir, `device-${sqliteCounter++}.db`);
+  return { kind: 'sqlite', create: () => sqliteAdapter({ driver: nodeSqliteDriver(path) }) };
+}
+
 /**
- * Storage used by the engine tests. OFFLINESYNC_TEST_STORAGE=indexeddb runs every engine test, scenario
- * and property test on the IndexedDB adapter (fake-indexeddb) instead of the in-memory adapter.
+ * Storage used by the engine tests. OFFLINESYNC_TEST_STORAGE=indexeddb or =sqlite runs every engine test,
+ * scenario and property test on the IndexedDB adapter (fake-indexeddb) or the SQLite adapter (node:sqlite
+ * files) instead of the in-memory adapter.
  */
 export function defaultStorage(): StorageHandle {
-  return process.env['OFFLINESYNC_TEST_STORAGE'] === 'indexeddb' ? indexedDBStorage() : memoryStorage();
+  const kind = process.env['OFFLINESYNC_TEST_STORAGE'];
+  return kind === 'indexeddb' ? indexedDBStorage() : kind === 'sqlite' ? sqliteStorage() : memoryStorage();
 }
 
 export interface Device<S extends Schema = TestSchema> {

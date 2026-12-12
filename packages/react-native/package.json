@@ -1,0 +1,28 @@
+{
+  "name": "@offlinesync/react-native",
+  "version": "0.0.0",
+  "description": "React Native integration for OfflineSync: app lifecycle, connectivity and background sync. Use with @offlinesync/sqlite and @offlinesync/react.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/react-native"
+  },
+  "dependencies": {
+    "@offlinesync/core": "workspace:*"
+  }
+}

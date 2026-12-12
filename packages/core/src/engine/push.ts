@@ -102,6 +102,10 @@ async function applyResult(
   switch (result.status) {
     case 'applied':
     case 'merged': {
+      // A duplicate replays the result stored when the op was first applied; its snapshot may be older
+      // than changes this device's cursor already covers, so it must not become the shadow. The pull
+      // feed delivers the current state; until then the op stays in the local view (awaitingPull).
+      const shadow = result.duplicate ? undefined : newerShadow(prev, result.record);
       await tx.put('operations', {
         ...op,
         ...released,
@@ -110,11 +114,8 @@ async function applyResult(
         result: { version: result.version, seq: result.seq },
         lastError: null,
         ackedAt: now,
+        awaitingPull: result.duplicate === true && (prev?.version ?? 0) < result.version,
       });
-      // A duplicate replays the result stored when the op was first applied; its snapshot may be older
-      // than changes this device's cursor already covers, so it must not become the shadow. The pull
-      // feed delivers the current state.
-      const shadow = result.duplicate ? undefined : newerShadow(prev, result.record);
       await refreshRecord(ctx, tx, k, shadow !== undefined ? { shadow } : {});
       out.acknowledged++;
       return;

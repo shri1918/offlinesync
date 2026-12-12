@@ -12,7 +12,10 @@
       "@offlinesync/testing": ["./packages/testing/src/index.ts"],
       "@offlinesync/conformance": ["./tests/protocol-conformance/src/index.ts"],
       "@offlinesync/web": ["./packages/web/src/index.ts"],
-      "@offlinesync/react": ["./packages/react/src/index.tsx"]
+      "@offlinesync/react": ["./packages/react/src/index.tsx"],
+      "@offlinesync/sqlite": ["./packages/sqlite/src/index.ts"],
+      "@offlinesync/sqlite/node": ["./packages/sqlite/src/node.ts"],
+      "@offlinesync/react-native": ["./packages/react-native/src/index.ts"]
     },
     "types": ["node"],
     "jsx": "react-jsx"

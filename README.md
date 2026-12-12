@@ -8,7 +8,7 @@ No paid tiers, no managed cloud, no mandatory external services. You host the se
 
 ## Status
 
-**Phases 1–5 complete: core SDK, reference server, web integration and dashboard.** The TypeScript SDK (`@offlinesync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. A self-hosted dashboard shows devices, sync health, failed operations and conflicts, with recovery actions. Not yet: React Native / SQLite (Phase 6), npm packages (Phase 7). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+**Phases 1–6 complete: core SDK, reference server, web, dashboard and mobile.** The TypeScript SDK (`@offlinesync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. A self-hosted dashboard shows devices, sync health, failed operations and conflicts, with recovery actions. React Native apps store data in SQLite and survive being killed mid-sync (tested by killing real processes). Not yet: npm packages and release images (Phase 7); the React Native example has not been run on a device. See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
 
 **Try it in 15 minutes: [quick start](docs/guides/quick-start.md).**
 
@@ -23,6 +23,7 @@ pnpm test         # unit, scenario, conformance and property tests
 pnpm check        # build + typecheck + lint + format check + tests (what CI runs)
 pnpm test:property  # longer property-based run
 pnpm test:idb     # engine tests on the IndexedDB adapter
+pnpm test:sqlite  # engine tests on SQLite files
 pnpm test:browser # IndexedDB + browser platform in real browsers (BROWSERS=chromium,firefox,webkit)
 pnpm bench        # engine benchmarks (after build); pnpm bench:browser for IndexedDB in a browser
 ```

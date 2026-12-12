@@ -224,6 +224,52 @@ describe('3. disconnect during push', () => {
     expect(pending(a)).toBe(0);
   });
 
+  it('a change acknowledged by a replayed result stays visible until the pull brings it', async () => {
+    // Found by the SQLite kill -9 test: the device showed its stale server copy between the duplicate
+    // acknowledgement and the next pull, and the app wrote over the user's change from that stale view.
+    const server = new MemoryServer();
+    const a = await makeDevice(server, 'alice');
+    const t = await a.sync.collection('tasks').create({ title: 'x', status: 'open' });
+    await a.sync.syncNow();
+    await a.sync.collection('tasks').update(t.id, { status: 'done' });
+    let pushes = 0;
+    a.fault = (req) => {
+      if (req.path.endsWith('/push') && ++pushes === 1) return { type: 'dropResponse' };
+      if (req.path.endsWith('/pull')) return { type: 'offline' };
+      return null;
+    };
+    await a.sync.syncNow(); // applied on the server, response lost
+    await a.sync.syncNow(); // resent: the server replays its result; the pull then fails
+    expect(server.record('tasks', t.id)?.version).toBe(2);
+    expect(pending(a)).toBe(0);
+    expect((await a.sync.collection('tasks').get(t.id))?.status).toBe('done');
+    // The next pull catches the shadow up; the view is unchanged and nothing is replayed twice.
+    a.fault = () => null;
+    expect((await a.sync.syncNow()).ok).toBe(true);
+    expect((await a.sync.collection('tasks').getWithMeta(t.id))?.meta.version).toBe(2);
+    expect((await a.sync.collection('tasks').get(t.id))?.status).toBe('done');
+  });
+
+  it('an acknowledged create whose record is gone on the server does not come back', async () => {
+    const server = new MemoryServer();
+    const a = await makeDevice(server, 'alice');
+    const b = await makeDevice(server, 'bob');
+    const t = await a.sync.collection('tasks').create({ title: 'short-lived', status: 'open' });
+    let pushes = 0;
+    a.fault = (req) => (req.path.endsWith('/push') && ++pushes === 1 ? { type: 'dropResponse' } : null);
+    await a.sync.syncNow(); // created on the server, response lost
+    await b.sync.syncNow();
+    await b.sync.collection('tasks').delete(t.id);
+    await b.sync.syncNow();
+    server.collectTombstones('ws:1'); // the tombstone is gone too: only a resync can tell
+    a.fault = (req) => (req.path.endsWith('/pull') ? { type: 'offline' } : null);
+    await a.sync.syncNow(); // duplicate ack; the record stays visible meanwhile
+    expect(await a.sync.collection('tasks').get(t.id)).toBeDefined();
+    a.fault = () => null;
+    await a.sync.syncNow();
+    expect(await a.sync.collection('tasks').get(t.id)).toBeUndefined();
+  });
+
   it('a commit failure on the server applies nothing and is retried', async () => {
     const server = new MemoryServer();
     let fail = true;
@@ -363,6 +409,12 @@ describe('5. restart with pending operations', () => {
     const a2 = await a.restart();
     a2.fault = () => null;
     await a2.sync.syncNow();
+    if (!a2.adapter.capabilities.sharedAcrossContexts) {
+      // Storage no other context can open (SQLite): the lease can only be a dead run's, so it is
+      // reclaimed at startup and the op is sent at once.
+      expect(server.record('tasks', t.id)?.version).toBe(1);
+      return;
+    }
     expect(server.records()).toHaveLength(0); // lease still valid: another tab might be sending it
     await a2.clock.advance(61_000); // lease = 2 × request timeout (30 s)
     await a2.sync.syncNow();

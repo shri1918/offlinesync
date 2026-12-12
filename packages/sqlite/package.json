@@ -1,0 +1,32 @@
+{
+  "name": "@offlinesync/sqlite",
+  "version": "0.0.0",
+  "description": "SQLite storage adapter for OfflineSync (React Native via expo-sqlite or op-sqlite, Node via node:sqlite).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/sqlite"
+  },
+  "dependencies": {
+    "@offlinesync/core": "workspace:*"
+  }
+}

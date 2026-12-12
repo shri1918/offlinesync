@@ -56,6 +56,13 @@ export interface OperationRow {
   outcome: 'applied' | 'merged' | 'superseded' | null;
   createdAt: number;
   ackedAt: number | null;
+  /**
+   * Acknowledged through a replayed (duplicate) result, whose snapshot is not stored (ADR-0013): the
+   * server applied the op at `result.version`, but this device's shadow has not caught up yet. Until a
+   * pull brings that version, the op stays in the local view so the user's change does not appear to
+   * revert. Cleared when the server's state supersedes it (resync finds the record gone, scope lost).
+   */
+  awaitingPull?: boolean;
 }
 
 export interface ConflictRow {

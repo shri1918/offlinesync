@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **5 — Dashboard (complete, awaiting review)** · Next: Phase 6, mobile (SQLite, React Native)
+Last updated: 2026-12-12 · Current phase: **6 — Mobile (complete, awaiting review)** · Next: Phase 7, release (security review, packages, images)
 
 Phase 1's open questions were answered with the recommended defaults (Q1–Q9 option A) when Phase 2 was started.
 
@@ -18,11 +18,36 @@ Phase 1's open questions were answered with the recommended defaults (Q1–Q9 op
 | `@offlinesync/web`                                        | Implemented                | IndexedDB storage adapter and browser platform (connectivity, lifecycle, Web Locks leadership, BroadcastChannel, storage persistence checks). See [guides/browser.md](guides/browser.md). |
 | `@offlinesync/react`                                      | Implemented                | Provider and hooks: live queries, records with sync metadata, mutations, status, conflicts, operations, events. See [guides/react.md](guides/react.md).                                   |
 | Examples                                                  | React (Vite), Next.js      | `examples/react-web` (task manager with service worker) and `examples/nextjs` (existing app with own login and tables), both with Playwright suites against the real server.              |
-| `@offlinesync/sqlite`, `react-native`                     | Not started                | Phase 6.                                                                                                                                                                                  |
+| `@offlinesync/sqlite`                                     | Implemented                | SQLite storage: expo-sqlite, op-sqlite and `node:sqlite` drivers. See [guides/react-native.md](guides/react-native.md), ADR-0017.                                                         |
+| `@offlinesync/react-native`                               | Implemented                | App lifecycle (`AppState`), connectivity (NetInfo), secure ids, `runBackgroundSync`. **Not yet run on a device**; see below.                                                              |
 | Dashboard (`dashboard/`)                                  | Implemented                | Self-hosted Next.js operations dashboard on the admin API. Docker image written, **not yet built** (CI builds it). See [dashboard/README.md](../dashboard/README.md).                     |
 | Guides                                                    | Partly written             | Quick start, React, browser, Next.js, server, troubleshooting. React Native, conflict resolution and API reference guides come with Phases 6–7.                                           |
 
 Nothing is published to npm or PyPI yet.
+
+## Phase 6 — mobile
+
+- **`@offlinesync/sqlite`**: one adapter over a five-function driver; drivers for expo-sqlite, op-sqlite and Node's built-in `node:sqlite` (`@offlinesync/sqlite/node`). Keys are encoded into ASCII whose byte order equals the storage key order, so SQLite sorts and range-scans them natively. Tables per store and per index (`WITHOUT ROWID`), layout changes migrated in one transaction (indexes added with backfill, rebuilt or dropped; changed primary keys refused). `BEGIN IMMEDIATE`/`COMMIT` on one connection, WAL with `synchronous = FULL`. Reopens after `stop()`/`resetLocalData()`.
+- **`@offlinesync/react-native`**: `reactNativePlatform({ AppState, NetInfo, getRandomValues })` — sync on resume and when the connection returns ("connected but no internet" counts as offline), refuses to run without a secure random source; `runBackgroundSync(client, { timeoutMs })` for background tasks.
+- **Example** (`examples/react-native`, Expo SDK 58, React Native 0.88): task list with SQLite, status, conflicts and optional background sync. Outside the pnpm workspace with its own lockfile.
+- Guide: [React Native](guides/react-native.md).
+
+Bugs found and fixed:
+
+1. **A change could appear to revert, and the app could write over it.** When a process died after the server applied an update but before the acknowledgement was stored, the resent operation was acknowledged with a replayed result (whose snapshot is not stored, ADR-0013); the device then showed its older server copy until the next pull, and the app wrote from that stale value. Acknowledged operations now stay in the local view (`awaitingPull`) until the shadow reaches the version the server reported, or until the server's state supersedes them (resync without the record, lost scope). Found by the kill -9 test; two engine scenarios reproduce it and fail without the fix.
+2. **After a crash, unsent changes waited a minute.** Operations left "in flight" by a dead process were only retried when their lease expired (2 × request timeout). Storage that cannot be shared between processes now reclaims them at startup.
+3. `AppStateLike` did not accept React Native's real `AppState` (`currentState` may be `undefined`) — found by type-checking the example against the real types.
+
+Tests:
+
+- **Key encoding** (fast-check, 5,000 random keys per property, including `-0`, infinities, lone surrogates and nested arrays): encoded order equals `compareKeys`; prefix bounds select exactly what `hasPrefix` selects.
+- **Storage adapter conformance** for three drivers: `node:sqlite` files, and stand-ins with the expo-sqlite and op-sqlite APIs (checked against expo-sqlite 58 and op-sqlite 19 type definitions) backed by `node:sqlite`.
+- **Every engine scenario and the property test on SQLite files** (`pnpm test:sqlite`, 125 tests; property test 200 runs per policy locally).
+- **Process kill test**: a child process writing and syncing over HTTP is killed with SIGKILL at varying moments and restarted on the same file, 12 rounds by default (60 rounds passed three times in a row locally; 40 in CI, 300 nightly). Checks: every create and update it reported saved is on the server, the device converges with nothing pending, failed or in conflict, and every record's version equals one plus its number of updates (no update applied twice or written from a stale view).
+- **React Native platform** with simulated `AppState` and NetInfo, on SQLite: offline writes, sync on reconnect without `syncNow()`, changes arriving on resume, listeners removed on stop, `runBackgroundSync` within and over its time budget.
+- **Example app**: type-checked against the real React Native, expo-sqlite, NetInfo and expo-crypto types, and bundled with Metro for Android and iOS (Hermes bytecode); the bundles contain no Node-only code.
+
+Not verified: the app has **not been run on a device or emulator**, and the expo-sqlite / op-sqlite drivers have not run against the native libraries (only against stand-ins with their APIs). That needs a manual run (`npx expo run:android`) or a device-farm job.
 
 ## Phase 5 — dashboard
 
@@ -161,6 +186,12 @@ Implementation, as of Phase 2:
 - Conflict `base` values are only available while the device's server copy is still at the op's base version; otherwise `base` is `null`.
 - TypeScript is pinned to 6.0.3 because typescript-eslint does not support TypeScript 7 yet.
 - The SDK does not call `GET /sync/status` yet; admin-requested resyncs and revocations reach it through pull responses (`410`, `403`).
+
+Mobile, as of Phase 6:
+
+- Not run on a real device or emulator yet (see Phase 6).
+- One JavaScript context per database; an app extension or widget with its own JS runtime cannot share it.
+- Background sync is opportunistic (the OS decides); the app never depends on it.
 
 Dashboard, as of Phase 5:
 

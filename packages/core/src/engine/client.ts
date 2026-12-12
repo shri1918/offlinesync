@@ -199,8 +199,10 @@ export function createOfflineSync<S extends Schema>(config: OfflineSyncConfig<S>
         await setMeta(tx, META.deviceId, id);
       }
       await setMeta(tx, 'subscribedScopes', ctx.scopes);
-      if (platform.exclusive) {
-        // Nobody else can be using this storage: leftovers of a previous run are not in flight anymore.
+      if (platform.exclusive || !ctx.storage.capabilities.sharedAcrossContexts) {
+        // Nobody else can be using this storage (single-process platform, or storage that cannot be
+        // shared): operations left in flight by a previous run that died are not in flight anymore, so
+        // they are sent again at once instead of after their lease expires.
         for (const op of await tx.query('operations', { index: INDEX.opsByState, prefix: ['in_flight'] })) {
           await tx.put('operations', { ...op, state: 'pending', leaseOwner: null, leaseExpiresAt: null });
         }

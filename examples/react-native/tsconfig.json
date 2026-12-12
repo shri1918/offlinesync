@@ -1,0 +1,15 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "paths": {
+      "@offlinesync/core": ["../../packages/core/src/index.ts"],
+      "@offlinesync/protocol": ["../../packages/protocol/src/index.ts"],
+      "@offlinesync/react": ["../../packages/react/src/index.tsx"],
+      "@offlinesync/react-native": ["../../packages/react-native/src/index.ts"],
+      "@offlinesync/sqlite": ["../../packages/sqlite/src/index.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"]
+}

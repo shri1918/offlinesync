@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "OfflineSync Tasks",
+    "slug": "offlinesync-tasks",
+    "version": "0.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "dev.offlinesync.tasks",
+      "infoPlist": {
+        "UIBackgroundModes": ["fetch", "processing"]
+      }
+    },
+    "android": {
+      "package": "dev.offlinesync.tasks"
+    },
+    "plugins": ["expo-sqlite", "expo-background-task"],
+    "experiments": {
+      "tsconfigPaths": false
+    }
+  }
+}
