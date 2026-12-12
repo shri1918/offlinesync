@@ -8,7 +8,7 @@ No paid tiers, no managed cloud, no mandatory external services. You host the se
 
 ## Status
 
-**Phases 1–4 complete: core SDK, reference server and web integration.** The TypeScript SDK (`@offlinesync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. Not yet: the dashboard (Phase 5), React Native / SQLite (Phase 6), npm packages (Phase 7). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+**Phases 1–5 complete: core SDK, reference server, web integration and dashboard.** The TypeScript SDK (`@offlinesync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. A self-hosted dashboard shows devices, sync health, failed operations and conflicts, with recovery actions. Not yet: React Native / SQLite (Phase 6), npm packages (Phase 7). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
 
 **Try it in 15 minutes: [quick start](docs/guides/quick-start.md).**
 
@@ -34,6 +34,7 @@ cd server/python && uv sync && uv run pytest     # OFFLINESYNC_TEST_ADMIN_URL=po
 pnpm test:e2e:server   # conformance + SDK end-to-end against the real server
 pnpm test:e2e:web      # React example in a browser against the real server (Playwright)
 pnpm test:e2e:nextjs   # Next.js example, with its own tables, against the real server
+pnpm test:e2e:dashboard # dashboard in a browser against the real server
 ```
 
 These create a throwaway database; set `OFFLINESYNC_TEST_ADMIN_URL` to a PostgreSQL superuser URL. Browser tests use Playwright's browsers (`pnpm exec playwright install`) or an installed Chrome with `PW_CHANNEL=chrome`.

@@ -154,6 +154,10 @@ class ColumnInfo:
 class TableStore:
     """An entity stored in an application table. Construct with `TableStore.inspect` (validates the table)."""
 
+    def count_sql(self) -> str:
+        """Rows in the mapped table (admin statistics)."""
+        return f"SELECT count(*) FROM {self.t}"
+
     def __init__(self, project: str, entity: str, mapping: TableMapping, columns: dict[str, str]) -> None:
         self.project = project
         self.entity = entity

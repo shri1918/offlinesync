@@ -46,5 +46,25 @@ services:
       migrate:
         condition: service_completed_successfully
 
+  # Optional dashboard: docker compose -f docker/compose.yml --profile dashboard up --build
+  # Needs OFFLINESYNC_ADMIN_TOKEN (and its SHA-256 in OFFLINESYNC_ADMIN_TOKEN_SHA256 for the server):
+  #   docker compose run --rm server admin-token
+  dashboard:
+    profiles: ['dashboard']
+    build:
+      context: ..
+      dockerfile: docker/dashboard.Dockerfile
+    environment:
+      OFFLINESYNC_SERVER_URL: http://server:8000
+      OFFLINESYNC_ADMIN_TOKEN: ${OFFLINESYNC_ADMIN_TOKEN:-}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-dev-only-dashboard-password}
+      DASHBOARD_SESSION_SECRET: ${DASHBOARD_SESSION_SECRET:-dev-only-session-secret-0123456789abcdef}
+      DASHBOARD_INSECURE_COOKIES: '1'
+    ports:
+      - '127.0.0.1:3100:3100'
+    depends_on:
+      server:
+        condition: service_started
+
 volumes:
   pgdata:

@@ -20,6 +20,7 @@ from .db import project_tx
 from .protocol import JsonObject, ProtocolError
 from .retention import collect
 from .service import ProjectRuntime, audit
+from .store import TableStore
 
 
 def _rows(engine: Engine, project_id: str, sql: str, params: dict[str, Any]) -> list[JsonObject]:
@@ -70,7 +71,7 @@ def build_admin_router(engine: Engine, runtimes: dict[str, ProjectRuntime], toke
 
     @router.get("/projects/{pid}/overview")
     async def overview(pid: str, _: str = Depends(require_admin)) -> JsonObject:
-        project(pid)
+        rt = project(pid)
 
         def q() -> JsonObject:
             with project_tx(engine, pid) as conn:
@@ -78,13 +79,17 @@ def build_admin_router(engine: Engine, runtimes: dict[str, ProjectRuntime], toke
                 def one(sql: str) -> int:
                     return int(conn.execute(text(sql), {"p": pid}).scalar_one())
 
+                # Records synced into application tables (ADR-0015) live there, not in sync_records.
+                table_rows = sum(one(t.count_sql()) for t in rt.tables)
                 return {
                     "devices": one("SELECT count(*) FROM sync_devices WHERE project_id = :p"),
                     "activeDevices24h": one(
                         "SELECT count(*) FROM sync_devices WHERE project_id = :p AND last_seen_at > now() - interval '1 day'"
                     ),
-                    "records": one("SELECT count(*) FROM sync_records WHERE project_id = :p AND NOT deleted"),
-                    "tombstones": one("SELECT count(*) FROM sync_records WHERE project_id = :p AND deleted"),
+                    "records": one("SELECT count(*) FROM sync_records WHERE project_id = :p AND NOT deleted")
+                    + table_rows,
+                    "tombstones": one("SELECT count(*) FROM sync_records WHERE project_id = :p AND deleted")
+                    + one("SELECT count(*) FROM sync_tombstones WHERE project_id = :p"),
                     "scopes": one("SELECT count(*) FROM sync_scopes WHERE project_id = :p"),
                     "operations24h": one(
                         "SELECT count(*) FROM sync_operations WHERE project_id = :p AND received_at > now() - interval '1 day'"
@@ -106,7 +111,22 @@ def build_admin_router(engine: Engine, runtimes: dict[str, ProjectRuntime], toke
 
     @router.get("/projects/{pid}/entities")
     async def entities(pid: str, _: str = Depends(require_admin)) -> JsonObject:
-        cfg = project(pid).config
+        rt = project(pid)
+        cfg = rt.config
+
+        def counts() -> dict[str, int]:
+            out: dict[str, int] = {}
+            with project_tx(engine, pid) as conn:
+                for name in cfg.entities:
+                    store = rt.stores.get(name)
+                    if isinstance(store, TableStore):
+                        sql = store.count_sql()
+                    else:
+                        sql = "SELECT count(*) FROM sync_records WHERE project_id = :p AND entity = :e AND NOT deleted"
+                    out[name] = int(conn.execute(text(sql), {"p": pid, "e": name}).scalar_one())
+            return out
+
+        n = await run_in_threadpool(counts)
         return {
             "entities": [
                 {
@@ -116,12 +136,82 @@ def build_admin_router(engine: Engine, runtimes: dict[str, ProjectRuntime], toke
                     "readOnlyFields": list(e.read_only_fields),
                     "fieldGroups": [list(g) for g in e.field_groups],
                     "hasSchema": e.json_schema is not None,
+                    "records": n.get(e.name, 0),
+                    "storage": (
+                        {
+                            "type": "table",
+                            "table": e.table.table,
+                            "idColumn": e.table.id_column,
+                            "scopeColumn": e.table.scope_column,
+                            "scopePrefix": e.table.scope_prefix,
+                            "fields": dict(e.table.fields),
+                        }
+                        if e.table is not None
+                        else {"type": "records"}
+                    ),
                 }
                 for e in cfg.entities.values()
             ],
             "minClientSchemaVersion": cfg.min_client_schema_version,
             "currentSchemaVersion": cfg.current_schema_version,
         }
+
+    @router.get("/projects/{pid}/config")
+    async def config(pid: str, _: str = Depends(require_admin)) -> JsonObject:
+        """Effective configuration without secrets: option names that can hold credentials are never sent."""
+        cfg = project(pid).config
+        auth_public = {
+            k: v
+            for k, v in cfg.auth.options.items()
+            if k in ("issuer", "audience", "algorithms", "jwks_url", "subject_claim", "header", "secret_env")
+        }
+        authz_public = {k: v for k, v in cfg.authorization.options.items() if k in ("claim",)}
+        return {
+            "id": cfg.id,
+            "name": cfg.name,
+            "auth": {"type": cfg.auth.type, **auth_public},
+            "authorization": {"type": cfg.authorization.type, **authz_public},
+            "corsOrigins": list(cfg.cors_origins),
+            "minClientSchemaVersion": cfg.min_client_schema_version,
+            "currentSchemaVersion": cfg.current_schema_version,
+            "adminShowRecordValues": cfg.admin_show_record_values,
+            "limits": {
+                "maxPushOperations": cfg.limits.max_push_operations,
+                "maxBodyBytes": cfg.limits.max_body_bytes,
+                "maxRecordBytes": cfg.limits.max_record_bytes,
+                "maxPullLimit": cfg.limits.max_pull_limit,
+                "ratePerSecond": cfg.limits.rate_per_second,
+                "rateBurst": cfg.limits.rate_burst,
+            },
+        }
+
+    @router.get("/projects/{pid}/stats")
+    async def stats(
+        pid: str, hours: int = Query(24, ge=1, le=24 * 14), _: str = Depends(require_admin)
+    ) -> JsonObject:
+        """Hourly buckets (oldest first): sync requests by outcome and operations by result."""
+        project(pid)
+        rows = await run_in_threadpool(
+            _rows,
+            engine,
+            pid,
+            "WITH buckets AS (SELECT generate_series(date_trunc('hour', now()) - make_interval(hours => :h - 1), "
+            "date_trunc('hour', now()), interval '1 hour') AS hour), "
+            "req AS (SELECT date_trunc('hour', at) AS hour, count(*) FILTER (WHERE outcome = 'ok') AS ok, "
+            "count(*) FILTER (WHERE outcome <> 'ok') AS errors FROM sync_requests WHERE project_id = :p "
+            "AND at >= date_trunc('hour', now()) - make_interval(hours => :h - 1) GROUP BY 1), "
+            "ops AS (SELECT date_trunc('hour', received_at) AS hour, "
+            "count(*) FILTER (WHERE status IN ('applied', 'merged')) AS applied, "
+            "count(*) FILTER (WHERE status = 'conflict') AS conflicts, "
+            "count(*) FILTER (WHERE status = 'rejected') AS rejected FROM sync_operations WHERE project_id = :p "
+            "AND received_at >= date_trunc('hour', now()) - make_interval(hours => :h - 1) GROUP BY 1) "
+            "SELECT b.hour, coalesce(req.ok, 0) AS requests_ok, coalesce(req.errors, 0) AS requests_failed, "
+            "coalesce(ops.applied, 0) AS ops_applied, coalesce(ops.conflicts, 0) AS ops_conflict, "
+            "coalesce(ops.rejected, 0) AS ops_rejected FROM buckets b LEFT JOIN req USING (hour) "
+            "LEFT JOIN ops USING (hour) ORDER BY b.hour",
+            {"h": hours},
+        )
+        return {"hours": rows}
 
     @router.get("/projects/{pid}/devices")
     async def devices(

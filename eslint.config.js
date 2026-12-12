@@ -14,6 +14,7 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       'examples/nextjs/next-env.d.ts',
+      'dashboard/next-env.d.ts',
     ],
   },
   js.configs.recommended,
@@ -59,7 +60,7 @@ export default tseslint.config(
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
   {
-    files: ['packages/react/**/*.tsx', 'examples/**/*.tsx'],
+    files: ['packages/react/**/*.tsx', 'examples/**/*.tsx', 'dashboard/**/*.tsx'],
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',

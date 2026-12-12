@@ -18,7 +18,12 @@ export default defineConfig({
     },
   },
   test: {
-    include: ['packages/*/test/**/*.test.ts', 'packages/*/test/**/*.test.tsx', 'tests/*/test/**/*.test.ts'],
+    include: [
+      'packages/*/test/**/*.test.ts',
+      'packages/*/test/**/*.test.tsx',
+      'tests/*/test/**/*.test.ts',
+      'dashboard/test/**/*.test.ts',
+    ],
     exclude: ['**/node_modules/**', 'packages/web/test/browser/**'],
     environment: 'node',
     testTimeout: 60_000,

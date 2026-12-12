@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **4 — Web integration (complete, awaiting review)** · Next: Phase 5, dashboard
+Last updated: 2026-12-12 · Current phase: **5 — Dashboard (complete, awaiting review)** · Next: Phase 6, mobile (SQLite, React Native)
 
 Phase 1's open questions were answered with the recommended defaults (Q1–Q9 option A) when Phase 2 was started.
 
@@ -19,10 +19,24 @@ Phase 1's open questions were answered with the recommended defaults (Q1–Q9 op
 | `@offlinesync/react`                                      | Implemented                | Provider and hooks: live queries, records with sync metadata, mutations, status, conflicts, operations, events. See [guides/react.md](guides/react.md).                                   |
 | Examples                                                  | React (Vite), Next.js      | `examples/react-web` (task manager with service worker) and `examples/nextjs` (existing app with own login and tables), both with Playwright suites against the real server.              |
 | `@offlinesync/sqlite`, `react-native`                     | Not started                | Phase 6.                                                                                                                                                                                  |
-| Dashboard                                                 | Not started                | Phase 5.                                                                                                                                                                                  |
+| Dashboard (`dashboard/`)                                  | Implemented                | Self-hosted Next.js operations dashboard on the admin API. Docker image written, **not yet built** (CI builds it). See [dashboard/README.md](../dashboard/README.md).                     |
 | Guides                                                    | Partly written             | Quick start, React, browser, Next.js, server, troubleshooting. React Native, conflict resolution and API reference guides come with Phases 6–7.                                           |
 
 Nothing is published to npm or PyPI yet.
+
+## Phase 5 — dashboard
+
+- **`dashboard/`** (Next.js 16, Tailwind 4): overview with counts and hourly charts (operations by result, requests by outcome; hover tooltips and a table view; palette validated for colour-vision deficiencies in light and dark), devices (revoke, reactivate, request resync), operations by result with server errors, conflicts (open / auto-resolved / resolved, dismiss), sync activity (request log with request ids), entities (policy, record counts, record store or mapped table and columns), configuration (no secrets) with cleanup, audit log, server health. Project switcher. Light and dark mode; usable on a phone.
+- **Security** (ADR-0012, now accepted): the admin token stays on the dashboard server; operators sign in with one password (SHA-256 configured), signed `HttpOnly`/`SameSite=Strict` session cookie bound to the password, 12-hour sessions, login rate limits per client and overall, a session check in every page and server action, two-step confirmation for recovery actions, `X-Frame-Options: DENY` and `no-store` on pages. Record contents stay hidden unless the project opts in.
+- **Admin API additions**: `stats` (hourly buckets), `config` (effective configuration with a fixed allow-list of public auth options), record counts and storage per entity, and overview counts that include mapped tables and their tombstones (they previously counted only the record store).
+- **Deployment**: `output: 'standalone'`, `docker/dashboard.Dockerfile`, and an optional `dashboard` profile in `docker/compose.yml`.
+
+Tests:
+
+- **Playwright, real server and PostgreSQL** (`pnpm test:e2e:dashboard`): SDK clients create records, a rejected operation and a two-user conflict; the browser then checks sign-in (wrong password, sign-out, protected pages), overview counts and the chart's table view, rejected operations with their error, conflict values hidden by default, dismissal and its audit entry, device revocation and reactivation verified **from the device's side** (its sync is refused, then works again), entities of a mapped-table project, configuration, health, and no horizontal scrolling at phone width. 7 tests, passing on repeated runs in Chrome.
+- **Unit** (Vitest): session tokens (expiry, tampering, foreign keys, malformed input), password checks, the login limiter, configuration validation — 6 tests.
+- **Server**: 2 new pytest tests (stats, entity counts, configuration never contains a configured JWT secret; counts for mapped tables). 66 pytest in total.
+- The production build was started the way the Docker image starts it (`node dashboard/server.js` from the standalone output): pages, static assets, redirects and security headers work. The image itself has not been built (Docker Hub is unreachable here).
 
 ## Phase 4 — web integration
 
@@ -147,6 +161,12 @@ Implementation, as of Phase 2:
 - Conflict `base` values are only available while the device's server copy is still at the op's base version; otherwise `base` is `null`.
 - TypeScript is pinned to 6.0.3 because typescript-eslint does not support TypeScript 7 yet.
 - The SDK does not call `GET /sync/status` yet; admin-requested resyncs and revocations reach it through pull responses (`410`, `403`).
+
+Dashboard, as of Phase 5:
+
+- One shared operator password and one role; per-person accounts belong to an SSO or reverse proxy in front of it. The server's audit log attributes dashboard actions to the admin token, not to a person.
+- Lists show the latest 100–200 entries without paging or search; charts cover the last 24 hours.
+- Admins can dismiss conflicts and revoke devices but not edit records.
 
 Web, as of Phase 4:
 
