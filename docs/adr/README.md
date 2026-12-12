@@ -15,7 +15,7 @@ Format: context → decision → consequences. Status is **Proposed** until revi
 | [0009](0009-esm-strict-typescript.md)            | ESM-only, strict TypeScript, zero-dependency core                                   | Accepted |
 | [0010](0010-client-ids-uuidv7.md)                | Client-generated UUIDv7 ids for records and operations                              | Accepted |
 | [0011](0011-pluggable-record-store.md)           | Pluggable RecordStore; JSONB store first                                            | Proposed |
-| [0012](0012-dashboard-server-side-admin.md)      | Dashboard talks to the admin API only from its server side                          | Proposed |
+| [0012](0012-dashboard-server-side-admin.md)      | Dashboard talks to the admin API only from its server side                          | Accepted |
 | [0013](0013-snapshot-and-duplicate-semantics.md) | Cursorless pulls are snapshots; duplicate replays are not current state             | Accepted |
 | [0014](0014-server-implementation-choices.md)    | Server: explicit SQL in a thread pool, forced RLS, TOML config, SHA-256 admin token | Accepted |
 | [0015](0015-existing-tables.md)                  | Sync entities into existing application tables (mapping, trigger, tombstones)       | Accepted |

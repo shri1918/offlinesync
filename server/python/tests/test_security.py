@@ -291,6 +291,24 @@ def test_dev_auth_is_refused_in_production(config_dir: Path) -> None:
 # ---------------------------------------------------------------- admin API
 
 
+AUTH = {"Authorization": f"Bearer {ADMIN_TOKEN}"}
+
+
+def test_admin_config_never_contains_secrets(engine: Any, config_dir: Path, clean: None) -> None:
+    secret = "s" * 48
+
+    def jwt_project(raw: dict[str, Any]) -> None:
+        raw["projects"][0]["auth"] = {"type": "jwt", "secret": secret, "audience": "aud", "issuer": "iss"}
+
+    with build_client(engine, config_dir, jwt_project) as c:
+        r = c.get("/admin/v1/projects/test/config", headers=AUTH)
+        assert r.status_code == 200
+        body = r.json()
+        assert body["auth"] == {"type": "jwt", "audience": "aud", "issuer": "iss"}
+        assert secret not in r.text
+        assert body["limits"]["maxPushOperations"] > 0 and isinstance(body["corsOrigins"], list)
+
+
 def admin(client: TestClient, method: str, path: str, **kw: Any) -> Any:
     r = client.request(method, "/admin/v1" + path, headers={"Authorization": f"Bearer {ADMIN_TOKEN}"}, **kw)
     assert r.status_code == 200, r.text
@@ -336,6 +354,14 @@ def test_admin_overview_devices_operations_revoke_resync(client: TestClient) -> 
         "tasks",
         "notes",
     }
+
+    ents = {e["name"]: e for e in admin(client, "get", "/projects/test/entities")["entities"]}
+    assert ents["tasks"]["records"] == 1 and ents["tasks"]["storage"] == {"type": "records"}
+    hours = admin(client, "get", "/projects/test/stats?hours=3")["hours"]
+    assert len(hours) == 3 and hours[0]["hour"] < hours[-1]["hour"]
+    assert hours[-1]["requests_ok"] == 2 and hours[-1]["ops_applied"] == 1 and hours[-1]["ops_rejected"] == 1
+    assert sum(h["requests_ok"] for h in hours[:-1]) == 0
+    assert client.get("/admin/v1/projects/test/stats?hours=0", headers=AUTH).status_code == 422
 
     # resync: every scope pulled with a cursor answers 410 once
     _, cursor = a.pull_all("ws:1")

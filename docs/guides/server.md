@@ -169,19 +169,21 @@ Health endpoints: `GET /healthz` (process) and `GET /readyz` (database).
 
 ### Admin API
 
-Enabled by `OFFLINESYNC_ADMIN_TOKEN_SHA256`; all routes need `Authorization: Bearer <admin token>`:
+Enabled by `OFFLINESYNC_ADMIN_TOKEN_SHA256`; all routes need `Authorization: Bearer <admin token>`. The [dashboard](../../dashboard/README.md) is a UI for these routes.
 
-| Route                                                                                         | Purpose                                                                                      |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `GET /admin/v1/projects`                                                                      | Projects and entities                                                                        |
-| `GET /admin/v1/projects/{p}/overview`                                                         | Counts: devices, records, tombstones, operations, rejections, open conflicts, request errors |
-| `GET …/entities`                                                                              | Entity configuration (read-only)                                                             |
-| `GET …/devices`                                                                               | Devices with last activity and reported pending/failed counts                                |
-| `POST …/devices/{d}/revoke` · `…/reactivate` · `…/resync`                                     | Block a device; or ask it to resync every scope (served as one `410` per scope)              |
-| `GET …/operations?status=problems\|all\|rejected\|conflict&device=`                           | Recent operations                                                                            |
-| `GET …/conflicts?status=open\|auto_resolved\|resolved\|all` · `POST …/conflicts/{id}/dismiss` | Conflict log                                                                                 |
-| `GET …/activity` · `GET …/audit`                                                              | Request log, audit log                                                                       |
-| `POST …/maintenance/gc`                                                                       | `{"tombstoneRetentionDays": 90, "requestRetentionDays": 30}`                                 |
+| Route                                                                                         | Purpose                                                                                                                |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `GET /admin/v1/projects` · `GET /admin/v1/health`                                             | Projects and entities · database and migration status                                                                  |
+| `GET /admin/v1/projects/{p}/overview`                                                         | Counts: devices, records (including mapped tables), tombstones, operations, rejections, open conflicts, request errors |
+| `GET …/stats?hours=24`                                                                        | Hourly buckets: requests by outcome, operations by result                                                              |
+| `GET …/entities`                                                                              | Entity configuration, record counts and storage (record store or mapped table and columns)                             |
+| `GET …/config`                                                                                | Effective project configuration without secrets (auth type and public options, CORS, limits)                           |
+| `GET …/devices`                                                                               | Devices with last activity and reported pending/failed counts                                                          |
+| `POST …/devices/{d}/revoke` · `…/reactivate` · `…/resync`                                     | Block a device; or ask it to resync every scope (served as one `410` per scope)                                        |
+| `GET …/operations?status=problems\|all\|rejected\|conflict&device=`                           | Recent operations                                                                                                      |
+| `GET …/conflicts?status=open\|auto_resolved\|resolved\|all` · `POST …/conflicts/{id}/dismiss` | Conflict log                                                                                                           |
+| `GET …/activity` · `GET …/audit`                                                              | Request log, audit log                                                                                                 |
+| `POST …/maintenance/gc`                                                                       | `{"tombstoneRetentionDays": 90, "requestRetentionDays": 30}`                                                           |
 
 Mutating admin actions are written to the audit log.
 

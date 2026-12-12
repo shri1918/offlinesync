@@ -11,4 +11,4 @@
 
 Reference: [SDK API](../architecture/04-sdk-api.md) · [Sync protocol](../architecture/05-sync-protocol.md) · [Security](../architecture/07-security.md) · [Decisions (ADRs)](../adr/README.md)
 
-Not written yet: React Native (Phase 6), dashboard (Phase 5), a dedicated conflict-resolution guide and generated API reference (Phase 7).
+Not written yet: React Native (Phase 6), a dedicated conflict-resolution guide and generated API reference (Phase 7).

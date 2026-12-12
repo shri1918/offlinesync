@@ -19,7 +19,7 @@ from offlinesync_server.db import project_tx
 from offlinesync_server.protocol import decode_cursor
 from offlinesync_server.store import TableStore
 
-from .conftest import BASE_CONFIG, Sync, build_client, create, delete, update
+from .conftest import ADMIN_TOKEN, BASE_CONFIG, Sync, build_client, create, delete, update
 
 W = "workspace:42"
 
@@ -164,6 +164,24 @@ def test_existing_rows_are_backfilled_and_mapped(mc: TestClient) -> None:
     assert decode_cursor(cursor) == 1
     other, _ = dev(mc).pull_all("workspace:7")
     assert [c["data"]["title"] for c in other] == ["other workspace"]
+
+
+def test_admin_counts_records_in_application_tables(mc: TestClient, engine: Any) -> None:
+    auth = {"Authorization": f"Bearer {ADMIN_TOKEN}"}
+    rid = uid()
+    dev(mc).push(t_create(rid, {"title": "from device"}))
+    dev(mc).push(delete(rid, 1, scope=W))
+    ov = mc.get("/admin/v1/projects/mapped/overview", headers=auth).json()
+    assert ov["records"] == 2 and ov["tombstones"] == 1  # two pre-existing rows; one deleted record
+    ents = {
+        e["name"]: e for e in mc.get("/admin/v1/projects/mapped/entities", headers=auth).json()["entities"]
+    }
+    assert ents["tasks"]["records"] == 2
+    assert (
+        ents["tasks"]["storage"]["type"] == "table"
+        and ents["tasks"]["storage"]["table"] == "public.app_tasks"
+    )
+    assert "internal_notes" not in ents["tasks"]["storage"]["fields"].values()
 
 
 def test_push_create_writes_typed_columns_and_leaves_other_columns_alone(mc: TestClient, engine: Any) -> None:

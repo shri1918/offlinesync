@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+/* Chart roles (reference palette, docs: dataviz). Light and dark steps are selected, not flipped. */
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e6e6e6;
+  /* Stack order rejected | applied | conflict keeps blue between red and amber: validated adjacent
+     pairs in both modes (CVD ΔE ≥ 20, normal ≥ 30). Amber is < 3:1 on light, so tooltips and the
+     table view carry the values. */
+  --series-applied: #257de0;
+  --series-rejected: #ec4647;
+  --series-conflict: #f2a600;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #333333;
+    --series-applied: #338ced;
+    --series-rejected: #eb6263;
+    --series-conflict: #d28e05;
+  }
+}
+
+body {
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

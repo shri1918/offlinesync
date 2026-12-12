@@ -120,6 +120,7 @@ jobs:
       - run: pnpm test:browser
       - run: pnpm test:e2e:web
       - run: pnpm test:e2e:nextjs
+      - run: pnpm test:e2e:dashboard
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -127,6 +128,7 @@ jobs:
           path: |
             examples/*/test-results
             examples/*/playwright-report
+            dashboard/test-results
           retention-days: 7
 
   docker:
@@ -141,6 +143,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: docker compose -f docker/compose.yml up --build --detach --wait server
+      - run: docker build -f docker/dashboard.Dockerfile -t offlinesync-dashboard .
       - run: OFFLINESYNC_SERVER_URL=http://127.0.0.1:8000/sync pnpm vitest run tests/protocol-conformance
       - if: failure()
         run: docker compose -f docker/compose.yml logs
