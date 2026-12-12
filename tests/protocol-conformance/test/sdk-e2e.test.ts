@@ -7,7 +7,7 @@
  */
 import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { MemoryDatabase, OfflineSync } from '@offlinesync/core';
+import type { MemoryDatabase, OfflineSync } from '@offline-sync/core';
 import {
   createMemoryDatabase,
   createOfflineSync,
@@ -15,9 +15,9 @@ import {
   entity,
   httpTransport,
   memoryAdapter,
-} from '@offlinesync/core';
-import type { CrashingAdapter, Fault, FaultRequest } from '@offlinesync/testing';
-import { crashingAdapter, faultyFetch, manualClock, testPlatform } from '@offlinesync/testing';
+} from '@offline-sync/core';
+import type { CrashingAdapter, Fault, FaultRequest } from '@offline-sync/testing';
+import { crashingAdapter, faultyFetch, manualClock, testPlatform } from '@offline-sync/testing';
 
 const URL_ = process.env['OFFLINESYNC_SERVER_URL'];
 const PROJECTS = (

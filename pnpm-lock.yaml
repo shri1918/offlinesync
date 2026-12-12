@@ -84,7 +84,7 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../packages/core
       '@playwright/test':
@@ -111,13 +111,13 @@ importers:
 
   examples/nextjs:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@offlinesync/react':
+      '@offline-sync/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@offlinesync/web':
+      '@offline-sync/web':
         specifier: workspace:*
         version: link:../../packages/web
       next:
@@ -154,13 +154,13 @@ importers:
 
   examples/react-web:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@offlinesync/react':
+      '@offline-sync/react':
         specifier: workspace:*
         version: link:../../packages/react
-      '@offlinesync/web':
+      '@offline-sync/web':
         specifier: workspace:*
         version: link:../../packages/web
       react:
@@ -188,7 +188,7 @@ importers:
 
   packages/core:
     dependencies:
-      '@offlinesync/protocol':
+      '@offline-sync/protocol':
         specifier: workspace:*
         version: link:../protocol
 
@@ -196,7 +196,7 @@ importers:
 
   packages/react:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../core
       react:
@@ -205,40 +205,40 @@ importers:
 
   packages/react-native:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../core
 
   packages/sqlite:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../core
 
   packages/testing:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../core
-      '@offlinesync/protocol':
+      '@offline-sync/protocol':
         specifier: workspace:*
         version: link:../protocol
 
   packages/web:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../core
 
   tests/protocol-conformance:
     dependencies:
-      '@offlinesync/core':
+      '@offline-sync/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@offlinesync/protocol':
+      '@offline-sync/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
-      '@offlinesync/testing':
+      '@offline-sync/testing':
         specifier: workspace:*
         version: link:../../packages/testing
 

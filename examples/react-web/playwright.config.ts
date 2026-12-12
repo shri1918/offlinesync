@@ -1,7 +1,7 @@
 /**
  * Browser end-to-end tests of the example against a real OfflineSync server:
  *
- *   scripts/with-python-server.sh pnpm --filter @offlinesync/example-react-web test:e2e
+ *   scripts/with-python-server.sh pnpm --filter @offline-sync/example-react-web test:e2e
  *
  * OFFLINESYNC_SERVER_URL (set by with-python-server.sh) is baked into the production build that
  * `vite preview` serves, so the service worker is exercised too. BROWSERS=chromium,firefox,webkit picks

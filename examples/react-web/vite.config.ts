@@ -30,10 +30,10 @@ export default defineConfig({
   // published packages from npm instead and needs none of these aliases.
   resolve: {
     alias: {
-      '@offlinesync/core': pkg('core/src/index.ts'),
-      '@offlinesync/protocol': pkg('protocol/src/index.ts'),
-      '@offlinesync/web': pkg('web/src/index.ts'),
-      '@offlinesync/react': pkg('react/src/index.tsx'),
+      '@offline-sync/core': pkg('core/src/index.ts'),
+      '@offline-sync/protocol': pkg('protocol/src/index.ts'),
+      '@offline-sync/web': pkg('web/src/index.ts'),
+      '@offline-sync/react': pkg('react/src/index.tsx'),
     },
   },
   server: { port: 5173, strictPort: true },

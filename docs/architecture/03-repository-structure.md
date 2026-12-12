@@ -4,7 +4,7 @@
 
 ```
 offlinesync/
-├── packages/                    # TypeScript, published to npm under @offlinesync/*
+├── packages/                    # TypeScript, published to npm under @offline-sync/*
 │   ├── protocol/                # Wire types, constants, error codes, runtime validators. Zero deps.
 │   ├── core/                    # Sync engine, op queue, collections, StorageAdapter + Transport interfaces,
 │   │                            #   in-memory adapter, HTTP transport. Depends on protocol only.

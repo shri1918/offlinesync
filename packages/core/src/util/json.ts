@@ -1,5 +1,3 @@
-import type { JsonObject, JsonValue } from '@offlinesync/protocol';
-
 /** Deep copy of JSON data. Works on every JS runtime (including Hermes), unlike structuredClone. */
 export function cloneJson<T>(value: T): T {
   return value === undefined ? value : (JSON.parse(JSON.stringify(value)) as T);
@@ -30,16 +28,6 @@ export function stableStringify(value: unknown): string {
     .filter((k) => obj[k] !== undefined)
     .sort();
   return `{${keys.map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`;
-}
-
-export function pick(obj: JsonObject | null | undefined, fields: readonly string[]): JsonObject {
-  const out: JsonObject = {};
-  if (!obj) return out;
-  for (const f of fields) {
-    const v: JsonValue | undefined = obj[f];
-    if (v !== undefined) out[f] = v;
-  }
-  return out;
 }
 
 export function isPlainRecord(value: unknown): value is Record<string, unknown> {

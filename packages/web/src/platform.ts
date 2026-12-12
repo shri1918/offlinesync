@@ -1,5 +1,5 @@
-import type { BroadcastPort, Platform, StorageEstimateInfo, Unsubscribe } from '@offlinesync/core';
-import { webCryptoRandomBytes } from '@offlinesync/core';
+import type { BroadcastPort, Platform, StorageEstimateInfo, Unsubscribe } from '@offline-sync/core';
+import { webCryptoRandomBytes } from '@offline-sync/core';
 
 export interface BrowserPlatformOptions {
   /**

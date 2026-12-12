@@ -28,4 +28,4 @@ Status: **Reviewed design.** The client side (protocol package and core SDK) is 
 7. **Idempotent operations.** Every operation has a client-generated UUIDv7 `opId`. The server stores the result of every operation and returns it again for a duplicate, so retries never produce a second effect.
 8. **Transactional local writes.** Record change + operation are written in one storage transaction. The SDK resolves the write promise only after the transaction has committed.
 9. **Cursor after apply.** A pull page and its cursor are committed in the same local transaction, guarded by compare-and-set on the previous cursor.
-10. **Storage-agnostic core.** `@offlinesync/core` depends only on a `StorageAdapter` interface. IndexedDB and SQLite are separate packages that must pass the same conformance suite.
+10. **Storage-agnostic core.** `@offline-sync/core` depends only on a `StorageAdapter` interface. IndexedDB and SQLite are separate packages that must pass the same conformance suite.

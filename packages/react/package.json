@@ -1,8 +1,26 @@
 {
-  "name": "@offlinesync/react",
-  "version": "0.0.0",
-  "description": "Optional React hooks and provider for OfflineSync.",
+  "name": "@offline-sync/react",
+  "version": "0.1.0",
+  "description": "React hooks and provider for OfflineSync: live local queries, mutations, sync status, conflicts.",
+  "keywords": [
+    "offline-first",
+    "sync",
+    "offline",
+    "local-first",
+    "react",
+    "hooks"
+  ],
   "license": "MIT",
+  "author": "OfflineSync contributors",
+  "homepage": "https://github.com/shri1918/offlinesync/tree/main/packages/react#readme",
+  "bugs": {
+    "url": "https://github.com/shri1918/offlinesync/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shri1918/offlinesync.git",
+    "directory": "packages/react"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -15,15 +33,20 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "directory": "packages/react"
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
-    "@offlinesync/core": "workspace:*"
+    "@offline-sync/core": "workspace:*"
   },
   "peerDependencies": {
     "react": ">=18.0.0"

@@ -1,4 +1,4 @@
-import type { PullRequest, PushRequest } from '@offlinesync/protocol';
+import type { PullRequest, PushRequest } from '@offline-sync/protocol';
 import {
   HEADERS,
   PROTOCOL_VERSION,
@@ -6,7 +6,7 @@ import {
   validatePullResponse,
   validatePushResponse,
   validateStatusResponse,
-} from '@offlinesync/protocol';
+} from '@offline-sync/protocol';
 import { SDK_VERSION } from '../version.js';
 import type { Transport, TransportContext } from './types.js';
 import { TransportError } from './types.js';

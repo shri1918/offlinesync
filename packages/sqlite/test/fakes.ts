@@ -3,7 +3,7 @@
 // they are not the real native libraries.
 import { rmSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import type { ExpoSqliteModule, OpSqliteDatabase } from '@offlinesync/sqlite';
+import type { ExpoSqliteModule, OpSqliteDatabase } from '@offline-sync/sqlite';
 
 type P = (string | number | null)[];
 

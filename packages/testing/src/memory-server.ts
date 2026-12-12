@@ -14,8 +14,8 @@ import type {
   PushResult,
   ServerRecord,
   StatusResponse,
-} from '@offlinesync/protocol';
-import { HEADERS, isValidName, validatePushRequest } from '@offlinesync/protocol';
+} from '@offline-sync/protocol';
+import { HEADERS, isValidName, validatePushRequest } from '@offline-sync/protocol';
 
 export type ScopeAccess = 'none' | 'read' | 'readwrite';
 export type ConflictPolicy = 'manual' | 'lastWriteWins' | 'serverWins';

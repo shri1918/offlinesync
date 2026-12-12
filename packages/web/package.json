@@ -1,8 +1,26 @@
 {
-  "name": "@offlinesync/web",
-  "version": "0.0.0",
-  "description": "Browser support for OfflineSync: IndexedDB storage adapter and browser platform (connectivity, lifecycle, tab coordination).",
+  "name": "@offline-sync/web",
+  "version": "0.1.0",
+  "description": "Browser support for OfflineSync: IndexedDB storage and the browser platform (connectivity, lifecycle, multiple tabs).",
+  "keywords": [
+    "offline-first",
+    "sync",
+    "offline",
+    "local-first",
+    "indexeddb",
+    "browser"
+  ],
   "license": "MIT",
+  "author": "OfflineSync contributors",
+  "homepage": "https://github.com/shri1918/offlinesync/tree/main/packages/web#readme",
+  "bugs": {
+    "url": "https://github.com/shri1918/offlinesync/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shri1918/offlinesync.git",
+    "directory": "packages/web"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -15,14 +33,19 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "directory": "packages/web"
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
-    "@offlinesync/core": "workspace:*"
+    "@offline-sync/core": "workspace:*"
   }
 }

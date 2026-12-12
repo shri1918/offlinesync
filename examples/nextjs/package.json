@@ -1,5 +1,5 @@
 {
-  "name": "@offlinesync/example-nextjs",
+  "name": "@offline-sync/example-nextjs",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -11,9 +11,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@offlinesync/core": "workspace:*",
-    "@offlinesync/react": "workspace:*",
-    "@offlinesync/web": "workspace:*",
+    "@offline-sync/core": "workspace:*",
+    "@offline-sync/react": "workspace:*",
+    "@offline-sync/web": "workspace:*",
     "next": "16.5.1",
     "pg": "8.23.1",
     "react": "19.3.1",

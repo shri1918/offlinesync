@@ -1,4 +1,4 @@
-// Benchmarks of @offlinesync/core against the in-process test server and the in-memory adapter.
+// Benchmarks of @offline-sync/core against the in-process test server and the in-memory adapter.
 // Run after `pnpm build`:  pnpm bench
 //
 // These numbers measure the engine's own overhead (no real network, no real disk). They are NOT the

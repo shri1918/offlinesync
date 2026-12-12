@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { MemoryServer } from '@offlinesync/testing';
+import { MemoryServer } from '@offline-sync/testing';
 
 const CHILD = fileURLToPath(new URL('./crash-child.mjs', import.meta.url));
 const ROUNDS = Number(process.env['CRASH_ROUNDS'] ?? 12);

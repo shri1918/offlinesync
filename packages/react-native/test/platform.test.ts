@@ -3,7 +3,7 @@ import { webcrypto } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
 import {
   isOnlineFrom,
   reactNativePlatform,
@@ -11,10 +11,10 @@ import {
   type AppStateLike,
   type NetInfoLike,
   type NetInfoStateLike,
-} from '@offlinesync/react-native';
-import { sqliteAdapter } from '@offlinesync/sqlite';
-import { nodeSqliteDriver } from '@offlinesync/sqlite/node';
-import { MemoryServer } from '@offlinesync/testing';
+} from '@offline-sync/react-native';
+import { sqliteAdapter } from '@offline-sync/sqlite';
+import { nodeSqliteDriver } from '@offline-sync/sqlite/node';
+import { MemoryServer } from '@offline-sync/testing';
 
 /** Stand-ins with the event semantics of React Native's AppState and NetInfo. */
 function fakeAppState() {

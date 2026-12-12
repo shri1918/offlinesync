@@ -4,9 +4,9 @@
  * Server-side scenarios (real PostgreSQL, real tenant isolation) are covered again in Phase 3.
  */
 import { describe, expect, it } from 'vitest';
-import type { Collection } from '@offlinesync/core';
-import { defineSchema, entity } from '@offlinesync/core';
-import { MemoryServer } from '@offlinesync/testing';
+import type { Collection } from '@offline-sync/core';
+import { defineSchema, entity } from '@offline-sync/core';
+import { MemoryServer } from '@offline-sync/testing';
 import type { Device } from '../helpers.js';
 import { makeDevice, syncAll } from '../helpers.js';
 
@@ -268,6 +268,26 @@ describe('3. disconnect during push', () => {
     a.fault = () => null;
     await a.sync.syncNow();
     expect(await a.sync.collection('tasks').get(t.id)).toBeUndefined();
+  });
+
+  it('field names like __proto__ and constructor are ordinary fields everywhere', async () => {
+    const server = new MemoryServer();
+    const a = await makeDevice(server, 'alice');
+    const b = await makeDevice(server, 'bob');
+    const evil = JSON.parse(
+      '{"title":"t","__proto__":{"polluted":true},"constructor":{"prototype":{"polluted":true}}}',
+    ) as Record<string, unknown>;
+    const t = await a.sync.collection('tasks').create(evil as never);
+    await a.sync.collection('tasks').update(t.id, JSON.parse('{"__proto__":{"polluted":"again"}}') as never);
+    await a.sync.syncNow();
+    await b.sync.syncNow();
+    for (const d of [a, b]) {
+      const doc = (await d.sync.collection('tasks').get(t.id)) as Record<string, unknown>;
+      expect(Object.getPrototypeOf(doc)).toBe(Object.prototype);
+      expect(Object.hasOwn(doc, '__proto__')).toBe(true);
+      expect(JSON.stringify(doc)).toContain('"__proto__":{"polluted":"again"}');
+    }
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
   });
 
   it('a commit failure on the server applies nothing and is retried', async () => {

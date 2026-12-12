@@ -1,4 +1,4 @@
-import type { JsonObject } from '@offlinesync/protocol';
+import type { JsonObject } from '@offline-sync/protocol';
 import { idxField } from './layout.js';
 import type { OperationRow, RecordRow, Shadow } from './storage/rows.js';
 import { UNACKNOWLEDGED_STATES } from './storage/rows.js';

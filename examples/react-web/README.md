@@ -1,6 +1,6 @@
 # React example: offline task manager
 
-A Vite + React task list using `@offlinesync/core`, `@offlinesync/web` and `@offlinesync/react`:
+A Vite + React task list using `@offline-sync/core`, `@offline-sync/web` and `@offline-sync/react`:
 
 - create, edit, tick and delete tasks — online or offline;
 - status bar: online/offline, syncing, pending count, last sync, pause and sync-now;

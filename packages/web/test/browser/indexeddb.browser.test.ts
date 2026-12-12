@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { MemoryServer, storageAdapterConformance } from '@offlinesync/testing';
-import { browserPlatform, indexedDBAdapter } from '@offlinesync/web';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { MemoryServer, storageAdapterConformance } from '@offline-sync/testing';
+import { browserPlatform, indexedDBAdapter } from '@offline-sync/web';
 
 let n = 0;
 const runId = crypto.randomUUID();

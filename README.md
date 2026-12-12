@@ -8,9 +8,23 @@ No paid tiers, no managed cloud, no mandatory external services. You host the se
 
 ## Status
 
-**Phases 1–6 complete: core SDK, reference server, web, dashboard and mobile.** The TypeScript SDK (`@offlinesync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. A self-hosted dashboard shows devices, sync health, failed operations and conflicts, with recovery actions. React Native apps store data in SQLite and survive being killed mid-sync (tested by killing real processes). Not yet: npm packages and release images (Phase 7); the React Native example has not been run on a device. See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+**All seven phases complete; release 0.1.0 is prepared** (core SDK, reference server, web, dashboard, mobile, security review, packaging). The TypeScript SDK (`@offline-sync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. A self-hosted dashboard shows devices, sync health, failed operations and conflicts, with recovery actions. React Native apps store data in SQLite and survive being killed mid-sync (tested by killing real processes). Packages publish as **`@offline-sync/*`** on npm and `offlinesync-server` on PyPI when the release tag is pushed ([RELEASING.md](RELEASING.md)); the React Native example has not been run on a device yet. See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
 
 **Try it in 15 minutes: [quick start](docs/guides/quick-start.md).**
+
+## Install
+
+```sh
+# Web (React)
+npm install @offline-sync/core @offline-sync/web @offline-sync/react
+# React Native (Expo)
+npx expo install expo-sqlite expo-crypto @react-native-community/netinfo
+npm install @offline-sync/core @offline-sync/sqlite @offline-sync/react-native @offline-sync/react
+# Server: the Docker image ghcr.io/shri1918/offlinesync-server, or
+pip install offlinesync-server
+```
+
+The npm scope is **`@offline-sync`** — packages under `@offlinesync` belong to an unrelated project. Available once 0.1.0 is released ([CHANGELOG](CHANGELOG.md)).
 
 ## Development
 

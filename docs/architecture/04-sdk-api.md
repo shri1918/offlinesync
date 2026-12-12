@@ -1,6 +1,6 @@
 # 04 — SDK API Design
 
-Status: **implemented in Phase 2** for `@offlinesync/core` (React hooks: Phase 4; React Native: Phase 6). This document is kept in step with the code; where they differ, the code's TSDoc is authoritative. Names and signatures may change in review; after the first `0.x` release, changes follow semver.
+Status: **implemented in Phase 2** for `@offline-sync/core` (React hooks: Phase 4; React Native: Phase 6). This document is kept in step with the code; where they differ, the code's TSDoc is authoritative. Names and signatures may change in review; after the first `0.x` release, changes follow semver.
 
 Design goals:
 
@@ -13,8 +13,8 @@ Design goals:
 ## 1. Setup
 
 ```ts
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { indexedDBAdapter, browserPlatform } from '@offlinesync/web';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { indexedDBAdapter, browserPlatform } from '@offline-sync/web';
 
 interface Task {
   title: string;
@@ -183,7 +183,7 @@ sync.on('scopeAccessLost', (e: { scope; removedRecords: number }) => void)   // 
 
 Event handlers never receive a promise that the SDK awaits; a throwing handler is caught and reported via `syncError` with `code: 'LISTENER_ERROR'`.
 
-## 6. React (`@offlinesync/react`)
+## 6. React (`@offline-sync/react`)
 
 As implemented in Phase 4 (full reference: [guides/react.md](../guides/react.md)).
 
@@ -257,7 +257,7 @@ interface StorageTx {
 }
 ```
 
-Contract (enforced by `@offlinesync/testing`'s conformance suite):
+Contract (enforced by `@offline-sync/testing`'s conformance suite):
 
 1. `fn` may only await `tx` methods. Core never awaits timers, network or user callbacks inside `fn`.
 2. If `fn` throws or rejects, nothing is written.
@@ -293,10 +293,10 @@ interface Platform {
 ## 9. React Native
 
 ```ts
-import { createOfflineSync, httpTransport } from '@offlinesync/core';
-import { sqliteAdapter } from '@offlinesync/sqlite';
-import { expoSqliteDriver } from '@offlinesync/sqlite/expo';
-import { reactNativePlatform } from '@offlinesync/react-native';
+import { createOfflineSync, httpTransport } from '@offline-sync/core';
+import { sqliteAdapter } from '@offline-sync/sqlite';
+import { expoSqliteDriver } from '@offline-sync/sqlite/expo';
+import { reactNativePlatform } from '@offline-sync/react-native';
 
 const sync = createOfflineSync({
   schema,
@@ -307,4 +307,4 @@ const sync = createOfflineSync({
 });
 ```
 
-Same hooks as web via `@offlinesync/react-native` (re-exports `@offlinesync/react`).
+Same hooks as web via `@offline-sync/react-native` (re-exports `@offline-sync/react`).

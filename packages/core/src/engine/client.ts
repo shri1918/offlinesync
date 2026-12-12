@@ -1,5 +1,5 @@
-import type { ErrorInfo } from '@offlinesync/protocol';
-import { isValidName } from '@offlinesync/protocol';
+import type { ErrorInfo } from '@offline-sync/protocol';
+import { isValidName } from '@offline-sync/protocol';
 import { NotStartedError, PendingChangesError, ScopeError, StorageError } from '../errors.js';
 import type { ConflictView, Listener, SyncEventMap } from '../events.js';
 import { Emitter } from '../events.js';

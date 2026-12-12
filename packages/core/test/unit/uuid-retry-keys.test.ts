@@ -7,7 +7,7 @@ import {
   compareKeys,
   createUuidV7Generator,
   webCryptoRandomBytes,
-} from '@offlinesync/core';
+} from '@offline-sync/core';
 
 describe('UUIDv7', () => {
   it('produces RFC 9562 v7 strings', () => {

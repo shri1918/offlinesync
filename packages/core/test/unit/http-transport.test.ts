@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PushRequest } from '@offlinesync/protocol';
-import { TransportError, httpTransport } from '@offlinesync/core';
+import type { PushRequest } from '@offline-sync/protocol';
+import { TransportError, httpTransport } from '@offline-sync/core';
 
 const ctx = () => ({ deviceId: 'dev-1', signal: new AbortController().signal });
 const okPull = (scope = 's') =>

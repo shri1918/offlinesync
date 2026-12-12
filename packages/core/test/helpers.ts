@@ -1,11 +1,11 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
-import type { OfflineSync, Schema, StorageAdapter, SyncEventMap } from '@offlinesync/core';
-import { indexedDBAdapter } from '@offlinesync/web';
+import type { OfflineSync, Schema, StorageAdapter, SyncEventMap } from '@offline-sync/core';
+import { indexedDBAdapter } from '@offline-sync/web';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { sqliteAdapter } from '@offlinesync/sqlite';
-import { nodeSqliteDriver } from '@offlinesync/sqlite/node';
+import { sqliteAdapter } from '@offline-sync/sqlite';
+import { nodeSqliteDriver } from '@offline-sync/sqlite/node';
 import {
   createMemoryDatabase,
   createOfflineSync,
@@ -13,7 +13,7 @@ import {
   entity,
   httpTransport,
   memoryAdapter,
-} from '@offlinesync/core';
+} from '@offline-sync/core';
 import type {
   CrashingAdapter,
   Fault,
@@ -21,8 +21,8 @@ import type {
   ManualClock,
   MemoryServer,
   TestPlatform,
-} from '@offlinesync/testing';
-import { crashingAdapter, faultyFetch, manualClock, testPlatform } from '@offlinesync/testing';
+} from '@offline-sync/testing';
+import { crashingAdapter, faultyFetch, manualClock, testPlatform } from '@offline-sync/testing';
 
 export interface Task {
   title: string;

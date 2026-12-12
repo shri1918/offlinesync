@@ -1,5 +1,5 @@
-import type { JsonObject } from '@offlinesync/protocol';
-import { isValidId, recordDataProblem } from '@offlinesync/protocol';
+import type { JsonObject } from '@offline-sync/protocol';
+import { isValidId, recordDataProblem } from '@offline-sync/protocol';
 import {
   ReadOnlyFieldError,
   RecordExistsError,

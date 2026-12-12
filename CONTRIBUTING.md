@@ -8,7 +8,7 @@ OfflineSync is early (core SDK done, server next). Reviews of the protocol and t
 - Data integrity comes first: no change may weaken the invariants in [docs/architecture/09-testing-strategy.md](docs/architecture/09-testing-strategy.md). Changes to sync logic need tests that exercise faults (lost responses, crashes, duplicates), not just the happy path.
 - Major decisions get an ADR in `docs/adr/`.
 - No paid services, no managed-cloud dependencies, no telemetry sent anywhere other than the developer's own server.
-- Keep `@offlinesync/core` and `@offlinesync/protocol` free of runtime dependencies.
+- Keep `@offline-sync/core` and `@offline-sync/protocol` free of runtime dependencies.
 - Code inside a `StorageAdapter.transaction` callback must only await storage calls (ADR-0008).
 - Update `docs/STATUS.md` when you add or change user-visible behaviour, including known limitations.
 

@@ -1,9 +1,9 @@
 // Engine + IndexedDB timings in a real browser: `pnpm bench:browser` (PW_CHANNEL=chrome for installed Chrome).
 // Prints one line per measurement; no assertions.
 import { it } from 'vitest';
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { MemoryServer } from '@offlinesync/testing';
-import { browserPlatform, indexedDBAdapter } from '@offlinesync/web';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { MemoryServer } from '@offline-sync/testing';
+import { browserPlatform, indexedDBAdapter } from '@offline-sync/web';
 
 interface Task {
   title: string;

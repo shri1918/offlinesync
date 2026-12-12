@@ -1,8 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { Key } from '@offlinesync/core';
+import type { Key } from '@offline-sync/core';
 import { compareKeys, hasPrefix } from '../../core/src/storage/keys.js';
-import { encodeKey } from '@offlinesync/sqlite';
+import { encodeKey } from '@offline-sync/sqlite';
 import { prefixBounds } from '../src/keys.js';
 
 const num = fc.oneof(

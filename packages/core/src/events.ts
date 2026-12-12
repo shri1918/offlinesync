@@ -1,4 +1,4 @@
-import type { ErrorInfo } from '@offlinesync/protocol';
+import type { ErrorInfo } from '@offline-sync/protocol';
 import type { Unsubscribe } from './platform.js';
 
 export interface SyncErrorInfo {

@@ -1,5 +1,5 @@
 {
-  "name": "@offlinesync/dashboard",
+  "name": "@offline-sync/dashboard",
   "private": true,
   "version": "0.0.0",
   "description": "Self-hosted operations dashboard for an OfflineSync server.",
@@ -18,7 +18,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@offlinesync/core": "workspace:*",
+    "@offline-sync/core": "workspace:*",
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "22.20.8",

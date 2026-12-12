@@ -8,7 +8,7 @@
  *
  *   platform: reactNativePlatform({ AppState, NetInfo, getRandomValues: Crypto.getRandomValues })
  */
-import type { OfflineSync, Platform, Schema, SyncResult, Unsubscribe } from '@offlinesync/core';
+import type { OfflineSync, Platform, Schema, SyncResult, Unsubscribe } from '@offline-sync/core';
 
 /** The parts of React Native's `AppState` used here. */
 export interface AppStateLike {

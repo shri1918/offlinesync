@@ -407,6 +407,9 @@ def push(
     cfg = rt.config
     try:
         raw = json.loads(body, parse_constant=_reject_constant)
+    except RecursionError as exc:
+        # The parser itself overflows before the max_json_depth check can run: same permanent error.
+        raise ProtocolError(400, "MALFORMED_REQUEST", "JSON is nested too deeply") from exc
     except ValueError as exc:
         raise ProtocolError(400, "MALFORMED_REQUEST", "Body is not JSON") from exc
     req = parse_push_request(raw, cfg.limits.max_push_operations, cfg.limits.max_json_depth)

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { OperationRow, Shadow } from '@offlinesync/core';
-import { computeLocalView } from '@offlinesync/core';
+import type { OperationRow, Shadow } from '@offline-sync/core';
+import { computeLocalView } from '@offline-sync/core';
 
 let seq = 0;
 const op = (kind: OperationRow['kind'], payload: Record<string, unknown> | null = null): OperationRow => ({

@@ -1,4 +1,4 @@
-import type { Platform, Timers, Unsubscribe } from '@offlinesync/core';
+import type { Platform, Timers, Unsubscribe } from '@offline-sync/core';
 
 export interface ManualClock {
   now(): number;

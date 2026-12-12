@@ -1,7 +1,7 @@
 // Browser-only: the OfflineSync client for the signed-in user.
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { createOfflineSyncHooks } from '@offlinesync/react';
-import { browserPlatform, indexedDBAdapter } from '@offlinesync/web';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { createOfflineSyncHooks } from '@offline-sync/react';
+import { browserPlatform, indexedDBAdapter } from '@offline-sync/web';
 
 export interface Item {
   name: string;

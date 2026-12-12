@@ -10,10 +10,10 @@
  */
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { CursorRow, RecordRow } from '@offlinesync/core';
-import { RecordNotFoundError } from '@offlinesync/core';
-import type { Fault, FaultRequest } from '@offlinesync/testing';
-import { MemoryServer } from '@offlinesync/testing';
+import type { CursorRow, RecordRow } from '@offline-sync/core';
+import { RecordNotFoundError } from '@offline-sync/core';
+import type { Fault, FaultRequest } from '@offline-sync/testing';
+import { MemoryServer } from '@offline-sync/testing';
 import type { Device } from '../helpers.js';
 import { makeDevice } from '../helpers.js';
 

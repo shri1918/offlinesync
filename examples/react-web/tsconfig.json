@@ -8,10 +8,10 @@
     "noEmit": true,
     "types": ["vite/client", "node"],
     "paths": {
-      "@offlinesync/core": ["../../packages/core/src/index.ts"],
-      "@offlinesync/protocol": ["../../packages/protocol/src/index.ts"],
-      "@offlinesync/web": ["../../packages/web/src/index.ts"],
-      "@offlinesync/react": ["../../packages/react/src/index.tsx"]
+      "@offline-sync/core": ["../../packages/core/src/index.ts"],
+      "@offline-sync/protocol": ["../../packages/protocol/src/index.ts"],
+      "@offline-sync/web": ["../../packages/web/src/index.ts"],
+      "@offline-sync/react": ["../../packages/react/src/index.tsx"]
     }
   },
   "include": ["src", "vite.config.ts", "playwright.config.ts", "e2e"]

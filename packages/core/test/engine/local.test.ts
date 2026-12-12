@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StandardSchemaV1 } from '@offlinesync/core';
+import type { StandardSchemaV1 } from '@offline-sync/core';
 import {
   NotStartedError,
   PendingChangesError,
@@ -13,8 +13,8 @@ import {
   entity,
   httpTransport,
   memoryAdapter,
-} from '@offlinesync/core';
-import { MemoryServer, testPlatform } from '@offlinesync/testing';
+} from '@offline-sync/core';
+import { MemoryServer, testPlatform } from '@offline-sync/testing';
 import type { Task } from '../helpers.js';
 import { makeDevice } from '../helpers.js';
 

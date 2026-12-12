@@ -1,4 +1,4 @@
-import { MemoryServer } from '@offlinesync/testing';
+import { MemoryServer } from '@offline-sync/testing';
 import { describe, expect, it } from 'vitest';
 import { makeDevice } from '../helpers.js';
 

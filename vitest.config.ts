@@ -7,15 +7,15 @@ const src = (pkg: string, entry = 'index.ts'): string =>
 export default defineConfig({
   resolve: {
     alias: {
-      '@offlinesync/protocol': src('protocol'),
-      '@offlinesync/core': src('core'),
-      '@offlinesync/testing': src('testing'),
-      '@offlinesync/sqlite/node': src('sqlite', 'node.ts'),
-      '@offlinesync/sqlite': src('sqlite'),
-      '@offlinesync/react-native': src('react-native'),
-      '@offlinesync/web': src('web'),
-      '@offlinesync/react': src('react', 'index.tsx'),
-      '@offlinesync/conformance': fileURLToPath(
+      '@offline-sync/protocol': src('protocol'),
+      '@offline-sync/core': src('core'),
+      '@offline-sync/testing': src('testing'),
+      '@offline-sync/sqlite/node': src('sqlite', 'node.ts'),
+      '@offline-sync/sqlite': src('sqlite'),
+      '@offline-sync/react-native': src('react-native'),
+      '@offline-sync/web': src('web'),
+      '@offline-sync/react': src('react', 'index.tsx'),
+      '@offline-sync/conformance': fileURLToPath(
         new URL('./tests/protocol-conformance/src/index.ts', import.meta.url),
       ),
     },

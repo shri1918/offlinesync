@@ -6,7 +6,7 @@ import {
   entity,
   httpTransport,
   memoryAdapter,
-} from '@offlinesync/core';
+} from '@offline-sync/core';
 import { PASSWORD } from '../playwright.config';
 
 const SERVER = process.env['OFFLINESYNC_SERVER_URL']!;

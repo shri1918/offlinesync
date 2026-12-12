@@ -1,5 +1,5 @@
-import type { JsonObject } from '@offlinesync/protocol';
-import { recordDataProblem } from '@offlinesync/protocol';
+import type { JsonObject } from '@offline-sync/protocol';
+import { recordDataProblem } from '@offline-sync/protocol';
 import { StorageError, ValidationError } from '../errors.js';
 import type { MigrationContext } from '../schema.js';
 import type { EngineContext } from './context.js';

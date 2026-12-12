@@ -1,9 +1,9 @@
 # React
 
-`@offlinesync/react` connects an OfflineSync client to React components. It renders nothing: your app keeps its own pages, forms, tables and design. Everything it does is also available from the core API.
+`@offline-sync/react` connects an OfflineSync client to React components. It renders nothing: your app keeps its own pages, forms, tables and design. Everything it does is also available from the core API.
 
 ```sh
-pnpm add @offlinesync/core @offlinesync/web @offlinesync/react
+pnpm add @offline-sync/core @offline-sync/web @offline-sync/react
 ```
 
 React 18 or newer. Examples: [`examples/react-web`](../../examples/react-web) (Vite) and [`examples/nextjs`](../../examples/nextjs).
@@ -11,7 +11,7 @@ React 18 or newer. Examples: [`examples/react-web`](../../examples/react-web) (V
 ## Provider
 
 ```tsx
-import { OfflineSyncProvider } from '@offlinesync/react';
+import { OfflineSyncProvider } from '@offline-sync/react';
 
 const client = useMemo(() => createClient(user.id), [user.id]);
 return (

@@ -7,7 +7,7 @@ import {
   validatePullResponse,
   validatePushRequest,
   validatePushResponse,
-} from '@offlinesync/protocol';
+} from '@offline-sync/protocol';
 
 const op = (over: Record<string, unknown> = {}) => ({
   opId: 'op-1',

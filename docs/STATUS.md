@@ -1,6 +1,6 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **6 — Mobile (complete, awaiting review)** · Next: Phase 7, release (security review, packages, images)
+Last updated: 2026-12-12 · Current phase: **7 — Release 0.1.0 prepared (awaiting the release tag)** · All seven phases of the plan are complete
 
 Phase 1's open questions were answered with the recommended defaults (Q1–Q9 option A) when Phase 2 was started.
 
@@ -8,27 +8,36 @@ Phase 1's open questions were answered with the recommended defaults (Q1–Q9 op
 
 | Component                                                 | State                      | Notes                                                                                                                                                                                     |
 | --------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@offlinesync/protocol`                                   | Implemented                | Wire types for protocol v1, error codes, runtime validators for every message (server- and client-side).                                                                                  |
-| `@offlinesync/core`                                       | Implemented                | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations, HTTP transport, in-memory storage adapter.                                                |
-| `@offlinesync/testing`                                    | Implemented                | In-process protocol v1 server (**test-only**), fault-injecting fetch, crash-injecting adapter, storage adapter conformance suite, test clock.                                             |
+| `@offline-sync/protocol`                                  | Implemented                | Wire types for protocol v1, error codes, runtime validators for every message (server- and client-side).                                                                                  |
+| `@offline-sync/core`                                      | Implemented                | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations, HTTP transport, in-memory storage adapter.                                                |
+| `@offline-sync/testing`                                   | Implemented                | In-process protocol v1 server (**test-only**), fault-injecting fetch, crash-injecting adapter, storage adapter conformance suite, test clock.                                             |
 | Reference server (`server/python`)                        | Implemented                | FastAPI + PostgreSQL: push/pull/status, conflicts, idempotency, row-level security, JWT/OIDC + custom auth, admin API, retention, CLI. See [guides/server.md](guides/server.md).          |
 | Protocol conformance suite (`tests/protocol-conformance`) | Implemented                | Black-box suite for any server; SDK end-to-end tests against a real server.                                                                                                               |
 | Docker image + Compose                                    | Written, **not yet built** | Docker Hub is unreachable where Phase 3 was built; the CI `docker` job builds the image and runs the conformance suite against it. Until that job has passed once, treat it as untested.  |
 | Sync into existing tables                                 | Implemented                | Map an entity to your own PostgreSQL table; your backend's own writes are synced too. See [guides/server.md](guides/server.md#syncing-into-your-existing-tables), ADR-0015.               |
-| `@offlinesync/web`                                        | Implemented                | IndexedDB storage adapter and browser platform (connectivity, lifecycle, Web Locks leadership, BroadcastChannel, storage persistence checks). See [guides/browser.md](guides/browser.md). |
-| `@offlinesync/react`                                      | Implemented                | Provider and hooks: live queries, records with sync metadata, mutations, status, conflicts, operations, events. See [guides/react.md](guides/react.md).                                   |
+| `@offline-sync/web`                                       | Implemented                | IndexedDB storage adapter and browser platform (connectivity, lifecycle, Web Locks leadership, BroadcastChannel, storage persistence checks). See [guides/browser.md](guides/browser.md). |
+| `@offline-sync/react`                                     | Implemented                | Provider and hooks: live queries, records with sync metadata, mutations, status, conflicts, operations, events. See [guides/react.md](guides/react.md).                                   |
 | Examples                                                  | React (Vite), Next.js      | `examples/react-web` (task manager with service worker) and `examples/nextjs` (existing app with own login and tables), both with Playwright suites against the real server.              |
-| `@offlinesync/sqlite`                                     | Implemented                | SQLite storage: expo-sqlite, op-sqlite and `node:sqlite` drivers. See [guides/react-native.md](guides/react-native.md), ADR-0017.                                                         |
-| `@offlinesync/react-native`                               | Implemented                | App lifecycle (`AppState`), connectivity (NetInfo), secure ids, `runBackgroundSync`. **Not yet run on a device**; see below.                                                              |
+| `@offline-sync/sqlite`                                    | Implemented                | SQLite storage: expo-sqlite, op-sqlite and `node:sqlite` drivers. See [guides/react-native.md](guides/react-native.md), ADR-0017.                                                         |
+| `@offline-sync/react-native`                              | Implemented                | App lifecycle (`AppState`), connectivity (NetInfo), secure ids, `runBackgroundSync`. **Not yet run on a device**; see below.                                                              |
 | Dashboard (`dashboard/`)                                  | Implemented                | Self-hosted Next.js operations dashboard on the admin API. Docker image written, **not yet built** (CI builds it). See [dashboard/README.md](../dashboard/README.md).                     |
 | Guides                                                    | Partly written             | Quick start, React, browser, Next.js, server, troubleshooting. React Native, conflict resolution and API reference guides come with Phases 6–7.                                           |
 
 Nothing is published to npm or PyPI yet.
 
+## Phase 7 — release preparation
+
+- **Security review** ([security-review.md](security-review.md)): seven findings fixed, each with a test that fails without the fix where it is testable — a rate-limit bypass and unbounded limiter memory via rotating device ids (medium), deeply nested JSON answered with a retryable `500`, quadratic body reading, record data in database error logs, an unused prototype-unsafe helper, two moderate `minimatch` advisories in Expo's build tooling (override), and an npm scope that belongs to another project. Dependency audits clean (pnpm, pip-audit, npm). Known limitations listed.
+- **npm**: packages renamed to **`@offline-sync/*`** (the `@offlinesync` scope is an unrelated project's). Version 0.1.0, full metadata, provenance, LICENSE in each package, build cache excluded. Checked: `publint` clean for all seven; type resolution correct for Node ESM and bundlers (Are The Types Wrong; ESM-only by design); `pnpm publish --dry-run` publishes all seven in dependency order; the tarballs installed into a project outside the repository type-check (nodenext and bundler, library types included) and sync a SQLite "phone" with an IndexedDB "browser".
+- **PyPI**: `offlinesync-server` 0.1.0 with compatible dependency ranges (the lockfile keeps exact pins), project links, classifiers, `py.typed`. Checked: the wheel installed into a fresh virtualenv migrates a new database as an ordinary role, serves, and syncs two devices using the npm tarballs.
+- **Release automation**: `.github/workflows/release.yml` on `v*.*.*` tags: verify (version check, full suite, server suite) → npm (provenance) / PyPI (trusted publishing) / multi-arch images to GHCR (SBOM, provenance) → GitHub release from the CHANGELOG. Actions pinned to commit SHAs. `scripts/version.mjs` sets and checks versions. [RELEASING.md](../RELEASING.md), [CHANGELOG.md](../CHANGELOG.md).
+
+Not verified: the release workflow and the Docker images have not run yet — the first tag is their first run. Nothing has been published; publishing needs the one-time setup in RELEASING.md (npm organization `offline-sync`, PyPI trusted publisher).
+
 ## Phase 6 — mobile
 
-- **`@offlinesync/sqlite`**: one adapter over a five-function driver; drivers for expo-sqlite, op-sqlite and Node's built-in `node:sqlite` (`@offlinesync/sqlite/node`). Keys are encoded into ASCII whose byte order equals the storage key order, so SQLite sorts and range-scans them natively. Tables per store and per index (`WITHOUT ROWID`), layout changes migrated in one transaction (indexes added with backfill, rebuilt or dropped; changed primary keys refused). `BEGIN IMMEDIATE`/`COMMIT` on one connection, WAL with `synchronous = FULL`. Reopens after `stop()`/`resetLocalData()`.
-- **`@offlinesync/react-native`**: `reactNativePlatform({ AppState, NetInfo, getRandomValues })` — sync on resume and when the connection returns ("connected but no internet" counts as offline), refuses to run without a secure random source; `runBackgroundSync(client, { timeoutMs })` for background tasks.
+- **`@offline-sync/sqlite`**: one adapter over a five-function driver; drivers for expo-sqlite, op-sqlite and Node's built-in `node:sqlite` (`@offline-sync/sqlite/node`). Keys are encoded into ASCII whose byte order equals the storage key order, so SQLite sorts and range-scans them natively. Tables per store and per index (`WITHOUT ROWID`), layout changes migrated in one transaction (indexes added with backfill, rebuilt or dropped; changed primary keys refused). `BEGIN IMMEDIATE`/`COMMIT` on one connection, WAL with `synchronous = FULL`. Reopens after `stop()`/`resetLocalData()`.
+- **`@offline-sync/react-native`**: `reactNativePlatform({ AppState, NetInfo, getRandomValues })` — sync on resume and when the connection returns ("connected but no internet" counts as offline), refuses to run without a secure random source; `runBackgroundSync(client, { timeoutMs })` for background tasks.
 - **Example** (`examples/react-native`, Expo SDK 58, React Native 0.88): task list with SQLite, status, conflicts and optional background sync. Outside the pnpm workspace with its own lockfile.
 - Guide: [React Native](guides/react-native.md).
 
@@ -65,8 +74,8 @@ Tests:
 
 ## Phase 4 — web integration
 
-- **`@offlinesync/web`**: native IndexedDB adapter (ADR-0016) — `durability: 'strict'` commits, automatic database versioning when the schema's stores or indexes change (data kept; other tabs told via `onVersionChange`), `QuotaExceededError` → `QUOTA_EXCEEDED`. `browserPlatform()` — online/offline, `visibilitychange`/`pageshow`/`pagehide`, Web Locks leadership (with an immediate "another tab leads" signal), BroadcastChannel, `navigator.storage` persistence and quota checks reported as `storageWarning` events; optional `persist()` request.
-- **`@offlinesync/react`**: `OfflineSyncProvider` (StrictMode-safe start/stop), `useOfflineQuery`, `useOfflineRecord`, `useOfflineMutation`, `useSyncStatus`, `useOfflineReady`, `useConflicts`, `useOperations`, `useSyncEvent`, and `createOfflineSyncHooks<typeof schema>()` for schema-typed hooks. SSR-safe; renders no UI.
+- **`@offline-sync/web`**: native IndexedDB adapter (ADR-0016) — `durability: 'strict'` commits, automatic database versioning when the schema's stores or indexes change (data kept; other tabs told via `onVersionChange`), `QuotaExceededError` → `QUOTA_EXCEEDED`. `browserPlatform()` — online/offline, `visibilitychange`/`pageshow`/`pagehide`, Web Locks leadership (with an immediate "another tab leads" signal), BroadcastChannel, `navigator.storage` persistence and quota checks reported as `storageWarning` events; optional `persist()` request.
+- **`@offline-sync/react`**: `OfflineSyncProvider` (StrictMode-safe start/stop), `useOfflineQuery`, `useOfflineRecord`, `useOfflineMutation`, `useSyncStatus`, `useOfflineReady`, `useConflicts`, `useOperations`, `useSyncEvent`, and `createOfflineSyncHooks<typeof schema>()` for schema-typed hooks. SSR-safe; renders no UI.
 - **Examples**: React task manager (create/edit/tick/delete, status bar, conflict and failed-change panels, storage warnings, hand-written service worker so the build reopens offline, one database per user). Next.js inventory app with its own cookie login and PostgreSQL tables: a `/api/sync-token` route issues 5-minute HS256 JWTs with team scopes, the server syncs the app's `items` table in place (ADR-0015), server-rendered pages and a server action keep using SQL.
 - **Server**: JWT `secret_env` (HS256 secret from the environment instead of the config file); `table-setup` now works on a database the server has never started on.
 - **Guides**: quick start, React, browser, Next.js, troubleshooting.
@@ -123,7 +132,7 @@ Tests:
 - **SDK end to end against the Python server:** brief scenarios 1, 2, 3, 5, 6, 7, 8, 9, plus a randomized three-device convergence test with lost/duplicated/corrupt responses and crashes (passes 200 runs locally, 15 per CI run).
 - ruff and mypy `--strict` pass.
 
-### Implemented in `@offlinesync/core`
+### Implemented in `@offline-sync/core`
 
 - Local writes: record change + operation in one storage transaction; the promise resolves only after commit.
 - Operation lifecycle `pending → in_flight → acknowledged | retry | conflict | failed`, with leases, per-record ordering, and blocking behind conflicts/failures.
@@ -133,7 +142,7 @@ Tests:
 - Field-level conflicts surfaced to the app (`conflict` event, `conflicts.list/resolve` with keep local / keep remote / merge), delete-vs-update both ways; `operations.retry/discard` for failed ops.
 - Retry with exponential backoff and full jitter, `Retry-After`, classification of transient/auth/forbidden/upgrade/permanent errors; token refresh on `401`; `syncStalled` warning; ops are never dropped.
 - Triggers: startup, after-write debounce, connectivity restored, foreground, interval, retry timer, manual; pause/resume.
-- Multi-tab: leader election and cross-tab change notifications via the `Platform` interface (Web Locks/BroadcastChannel bindings come with `@offlinesync/web`); correctness does not depend on the leader.
+- Multi-tab: leader election and cross-tab change notifications via the `Platform` interface (Web Locks/BroadcastChannel bindings come with `@offline-sync/web`); correctness does not depend on the leader.
 - Schema migrations of records and unsynced op payloads in one transaction; index changes re-index existing rows; new entities trigger a resync; refuses to open data from a newer schema.
 - Status store (`useSyncExternalStore`-compatible), typed events, typed errors.
 - UUIDv7 ids (monotonic, collision-resistant).

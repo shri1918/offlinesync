@@ -1,5 +1,5 @@
-import type { OperationRow, RecordRow, StorageAdapter, StorageLayout } from '@offlinesync/core';
-import { buildLayout, defineSchema, entity } from '@offlinesync/core';
+import type { OperationRow, RecordRow, StorageAdapter, StorageLayout } from '@offline-sync/core';
+import { buildLayout, defineSchema, entity } from '@offline-sync/core';
 
 /** Minimal test-runner surface, so the suite works with Vitest, Jest, node:test or Mocha. */
 export interface TestApi {
@@ -81,7 +81,7 @@ function op(opId: string, localSeq: number, state: OperationRow['state']): Opera
 }
 
 /**
- * The StorageAdapter contract (see StorageAdapter in @offlinesync/core). Every adapter shipped by the
+ * The StorageAdapter contract (see StorageAdapter in @offline-sync/core). Every adapter shipped by the
  * project must pass this suite, in every environment it supports.
  */
 export function storageAdapterConformance(

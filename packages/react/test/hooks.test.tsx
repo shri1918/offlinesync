@@ -10,8 +10,8 @@ import {
   httpTransport,
   memoryAdapter,
   type OfflineSync,
-} from '@offlinesync/core';
-import { MemoryServer, testPlatform } from '@offlinesync/testing';
+} from '@offline-sync/core';
+import { MemoryServer, testPlatform } from '@offline-sync/testing';
 import {
   OfflineSyncProvider,
   createOfflineSyncHooks,
@@ -19,7 +19,7 @@ import {
   useOfflineReady,
   useOperations,
   useSyncStatus,
-} from '@offlinesync/react';
+} from '@offline-sync/react';
 
 interface Task {
   title: string;
@@ -86,7 +86,7 @@ function TaskList(): React.ReactNode {
   );
 }
 
-describe('@offlinesync/react', () => {
+describe('@offline-sync/react', () => {
   it('live queries follow local writes, sync status and remote changes (StrictMode)', async () => {
     const server = new MemoryServer();
     let online = false;

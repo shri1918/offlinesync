@@ -1,10 +1,10 @@
-# @offlinesync/web
+# @offline-sync/web
 
 Browser support for [OfflineSync](../../README.md): an IndexedDB storage adapter and the browser platform (connectivity, page lifecycle, leader election across tabs with Web Locks, cross-tab notifications with BroadcastChannel, storage persistence checks). No dependencies.
 
 ```ts
-import { createOfflineSync } from '@offlinesync/core';
-import { browserPlatform, indexedDBAdapter } from '@offlinesync/web';
+import { createOfflineSync } from '@offline-sync/core';
+import { browserPlatform, indexedDBAdapter } from '@offline-sync/web';
 
 const sync = createOfflineSync({
   schema,

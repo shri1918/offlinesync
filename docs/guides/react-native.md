@@ -4,10 +4,10 @@ Local storage in SQLite, sync on start, resume and reconnect, optional backgroun
 
 ```sh
 npx expo install expo-sqlite expo-crypto @react-native-community/netinfo
-npm install @offlinesync/core @offlinesync/sqlite @offlinesync/react-native @offlinesync/react
+npm install @offline-sync/core @offline-sync/sqlite @offline-sync/react-native @offline-sync/react
 ```
 
-(Not on npm yet — see the [quick start](quick-start.md) for using the packages from this repository.)
+(Published from version 0.1.0; see the [quick start](quick-start.md) for using unreleased changes from this repository.)
 
 ## Create the client
 
@@ -17,10 +17,10 @@ import NetInfo from '@react-native-community/netinfo';
 import * as Crypto from 'expo-crypto';
 import * as SQLite from 'expo-sqlite';
 import { AppState } from 'react-native';
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { createOfflineSyncHooks } from '@offlinesync/react';
-import { reactNativePlatform } from '@offlinesync/react-native';
-import { expoSqliteDriver, sqliteAdapter } from '@offlinesync/sqlite';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { createOfflineSyncHooks } from '@offline-sync/react';
+import { reactNativePlatform } from '@offline-sync/react-native';
+import { expoSqliteDriver, sqliteAdapter } from '@offline-sync/sqlite';
 
 export const schema = defineSchema({
   version: 1,
@@ -82,7 +82,7 @@ The OS decides if and when background tasks run (at most every 15 minutes on bot
 ```ts
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
-import { runBackgroundSync } from '@offlinesync/react-native';
+import { runBackgroundSync } from '@offline-sync/react-native';
 
 TaskManager.defineTask('offlinesync-sync', async () => {
   const { result, timedOut } = await runBackgroundSync(client, { timeoutMs: 25_000 });

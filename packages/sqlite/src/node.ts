@@ -1,5 +1,5 @@
 // Driver for Node's built-in SQLite (node:sqlite, Node 22.13+): Node apps, Electron main processes,
-// tests. Separate entry point (`@offlinesync/sqlite/node`) so React Native bundles never see node:sqlite.
+// tests. Separate entry point (`@offline-sync/sqlite/node`) so React Native bundles never see node:sqlite.
 import { rmSync } from 'node:fs';
 import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import type { SqliteDriver } from './driver.js';
