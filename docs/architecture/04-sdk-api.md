@@ -185,21 +185,29 @@ Event handlers never receive a promise that the SDK awaits; a throwing handler i
 
 ## 6. React (`@offlinesync/react`)
 
+As implemented in Phase 4 (full reference: [guides/react.md](../guides/react.md)).
+
 ```tsx
-<OfflineSyncProvider client={sync}>{children}</OfflineSyncProvider>;
+<OfflineSyncProvider client={sync}>{children}</OfflineSyncProvider>; // starts on mount, stops on unmount
+
+// Typed for a schema (or import the untyped hooks directly):
+export const { useOfflineQuery, useOfflineRecord, useOfflineMutation, useConflicts } =
+  createOfflineSyncHooks<typeof schema>();
 
 const { data, loading, error } = useOfflineQuery('tasks', { where: { status: 'open' } });
-const { data: task, meta } = useOfflineRecord('tasks', id);
-const { create, update, remove, pending } = useOfflineMutation('tasks');
-const status = useSyncStatus(); // SyncStatus, re-renders on change
-const { conflicts, resolve } = useConflicts('tasks');
-const failed = useOperations({ state: 'failed' });
+const { data: task, meta } = useOfflineRecord('tasks', id);   // meta: pendingOps, failedOps, hasConflict, …
+const { create, update, remove } = useOfflineMutation('tasks');
+const status = useSyncStatus();                                // SyncStatus, re-renders on change
+const ready = useOfflineReady();                               // started and readable
+const { data: conflicts, resolve } = useConflicts('tasks');
+const { data: failed, retry, discard } = useOperations('failed');
+useSyncEvent('storageWarning', (w) => …);
 ```
 
-- Hooks use `useSyncExternalStore`; queries are keyed by a stable serialization of the query object.
+- Status uses `useSyncExternalStore` with `INITIAL_STATUS` as the server snapshot. Queries are keyed by a JSON serialization of the query object, so inline query literals do not resubscribe on every render.
 - `loading` is `true` only until the first local read completes — never while waiting for the network.
-- On the server (SSR/RSC) hooks return `{ data: undefined, loading: true }` and never touch storage. In Next.js the provider and hooks live in `'use client'` components; `createOfflineSync` is created lazily on the client.
-- Optional, unstyled helpers: `<SyncStatusBoundary>` (render-prop exposing status) — no styled components are shipped.
+- Hooks wait for `phase !== 'stopped'` before touching storage; on the server they return `loading: true`. In Next.js, the client is created in a client-only component (`next/dynamic` with `ssr: false`).
+- No UI components are shipped (Phase 1 considered an unstyled `<SyncStatusBoundary>`; `useSyncStatus` covers it).
 
 ## 7. Errors
 

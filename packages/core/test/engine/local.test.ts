@@ -8,7 +8,6 @@ import {
   RecordNotFoundError,
   ScopeError,
   ValidationError,
-  createMemoryDatabase,
   createOfflineSync,
   defineSchema,
   entity,
@@ -139,8 +138,7 @@ describe('local writes', () => {
   });
 
   it('keeps the same device id across restarts and refuses to reset with unsynced changes', async () => {
-    const db = createMemoryDatabase();
-    const d = await makeDevice(new MemoryServer(), 'a', { db });
+    const d = await makeDevice(new MemoryServer(), 'a');
     d.fault = () => ({ type: 'offline' });
     const id = d.sync.deviceId;
     await d.sync.collection('tasks').create({ title: 'x', status: 'open' });

@@ -1,0 +1,181 @@
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  color: #111827;
+  background: #f9fafb;
+  line-height: 1.4;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+button {
+  font: inherit;
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button.link {
+  border: none;
+  background: none;
+  color: #2563eb;
+  padding: 4px 6px;
+}
+button.danger,
+button.link.danger {
+  color: #b91c1c;
+}
+input {
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+code {
+  background: #eef2f7;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.muted {
+  color: #6b7280;
+}
+.error {
+  color: #b91c1c;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.spacer {
+  flex: 1;
+}
+.signin {
+  max-width: 420px;
+  margin-top: 10vh;
+}
+.topbar {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 16px;
+  background: #1f2937;
+  color: white;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 20px;
+}
+.topbar .muted {
+  color: #d1d5db;
+}
+.topbar button.link {
+  color: #93c5fd;
+  margin-left: auto;
+}
+.status {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background: #ecfdf5;
+  border-bottom: 1px solid #d1fae5;
+}
+.status.offline {
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.dot.green {
+  background: #10b981;
+}
+.dot.red {
+  background: #f59e0b;
+}
+.banner {
+  padding: 8px 16px;
+  background: #fff7ed;
+  border-bottom: 1px solid #fed7aa;
+}
+.new {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.new input {
+  flex: 1;
+  min-width: 200px;
+}
+.tasks {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.tasks li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  background: white;
+}
+.tasks li.done .title {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+.edit {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+.edit input {
+  flex: 1;
+}
+.panel {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: white;
+}
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.conflicts {
+  border-color: #fca5a5;
+}
+.conflict {
+  border-top: 1px solid #f3f4f6;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+.conflict table {
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+.conflict td,
+.conflict th {
+  padding: 2px 10px 2px 0;
+  text-align: left;
+}

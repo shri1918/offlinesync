@@ -8,9 +8,9 @@ No paid tiers, no managed cloud, no mandatory external services. You host the se
 
 ## Status
 
-**Phases 1–3b complete: core SDK + reference server, including sync into existing tables.** The TypeScript SDK (`@offlinesync/protocol`, `core`, `testing`) and the self-hosted FastAPI + PostgreSQL server work end to end, verified by a protocol conformance suite and SDK end-to-end tests against the real server. The server can keep records in its own table or sync directly into your existing PostgreSQL tables. There is no IndexedDB adapter or React hooks yet (Phase 4). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+**Phases 1–4 complete: core SDK, reference server and web integration.** The TypeScript SDK (`@offlinesync/core`, `web` for IndexedDB and browsers, `react` for hooks) and the self-hosted FastAPI + PostgreSQL server work end to end in real browsers, including sync straight into your existing PostgreSQL tables. Two example apps (React and Next.js) are tested offline-to-online with Playwright against the real server. Not yet: the dashboard (Phase 5), React Native / SQLite (Phase 6), npm packages (Phase 7). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
 
-Run the server locally: `docker compose -f docker/compose.yml up --build` (see [docs/guides/server.md](docs/guides/server.md)).
+**Try it in 15 minutes: [quick start](docs/guides/quick-start.md).**
 
 ## Development
 
@@ -22,41 +22,47 @@ pnpm build        # tsc -b, all packages
 pnpm test         # unit, scenario, conformance and property tests
 pnpm check        # build + typecheck + lint + format check + tests (what CI runs)
 pnpm test:property  # longer property-based run
-pnpm bench        # engine benchmarks (after build)
+pnpm test:idb     # engine tests on the IndexedDB adapter
+pnpm test:browser # IndexedDB + browser platform in real browsers (BROWSERS=chromium,firefox,webkit)
+pnpm bench        # engine benchmarks (after build); pnpm bench:browser for IndexedDB in a browser
 ```
 
 Server (needs PostgreSQL and [uv](https://docs.astral.sh/uv/)):
 
 ```sh
 cd server/python && uv sync && uv run pytest     # OFFLINESYNC_TEST_ADMIN_URL=postgresql://postgres:…@localhost/postgres
-./scripts/test-python-server.sh                  # conformance + SDK end-to-end against the real server
+pnpm test:e2e:server   # conformance + SDK end-to-end against the real server
+pnpm test:e2e:web      # React example in a browser against the real server (Playwright)
+pnpm test:e2e:nextjs   # Next.js example, with its own tables, against the real server
 ```
+
+These create a throwaway database; set `OFFLINESYNC_TEST_ADMIN_URL` to a PostgreSQL superuser URL. Browser tests use Playwright's browsers (`pnpm exec playwright install`) or an installed Chrome with `PW_CHANNEL=chrome`.
 
 ## Start here
 
+- [Quick start](docs/guides/quick-start.md) and [all guides](docs/guides/README.md)
 - [Architecture overview](docs/architecture/README.md) — the whole design in one page, with links to each part
 - [SDK API design](docs/architecture/04-sdk-api.md)
 - [Sync protocol v1 (draft)](docs/architecture/05-sync-protocol.md)
 - [Open questions for review](docs/architecture/open-questions.md)
 - [Architecture decision records](docs/adr/README.md)
 
-## A taste of the proposed API
+## A taste of the API
 
 ```ts
 const sync = createOfflineSync({
   schema,
-  storage: indexedDBAdapter({ name: 'my-app' }),
+  storage: indexedDBAdapter({ name: `my-app-${userId}` }),
+  platform: browserPlatform(),
   transport: httpTransport({ url: 'https://api.example.com/sync', project: 'my-app', getAuthToken }),
   scopes: ['workspace:42'],
 });
-await sync.start();
 
+// In React components, inside <OfflineSyncProvider client={sync}> (which starts it):
 const { data: tasks } = useOfflineQuery('tasks', { where: { status: 'open' } });
 const { create, update, remove } = useOfflineMutation('tasks');
 await create({ title: 'Works offline', status: 'open', projectId });
 ```
-
-(The core API is implemented; `indexedDBAdapter` and the React hooks arrive in Phase 4.)
 
 ## License
 

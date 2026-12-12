@@ -229,7 +229,7 @@ function tabBus() {
   return (clockPlatform: Platform): Platform => ({
     ...clockPlatform,
     exclusive: false,
-    acquireLeadership(_name, onAcquired) {
+    acquireLeadership(_name, onAcquired, onWaiting) {
       let mine = false;
       const request = () => {
         mine = true;
@@ -237,6 +237,7 @@ function tabBus() {
       };
       lockQueue.push(request);
       grant();
+      if (!mine) onWaiting?.();
       return () => {
         const i = lockQueue.indexOf(request);
         if (i >= 0) lockQueue.splice(i, 1);

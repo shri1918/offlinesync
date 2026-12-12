@@ -71,7 +71,13 @@ export function httpTransport(options: HttpTransportOptions): Transport {
         [HEADERS.client]: `offlinesync-js/${SDK_VERSION}`,
         ...options.headers,
       };
-      const token = await options.getAuthToken?.();
+      let token: string | null | undefined;
+      try {
+        token = await options.getAuthToken?.();
+      } catch (cause) {
+        // Typically the app's token endpoint is unreachable (offline): retried like a network failure.
+        throw new TransportError('network', 'getAuthToken failed', { cause });
+      }
       if (token) headers['Authorization'] = `Bearer ${token}`;
       if (body !== undefined) headers['Content-Type'] = 'application/json';
 

@@ -24,11 +24,12 @@ export type {
   StandardSchemaV1,
 } from './schema.js';
 export type { Condition, OrderBy, Query, Where } from './query.js';
+export { INITIAL_STATUS } from './status.js';
 export type { SyncStatus } from './status.js';
 export type { ChangeEvent, ConflictView, SyncErrorInfo, SyncEventMap } from './events.js';
 export * from './errors.js';
 export { minimalPlatform, webCryptoRandomBytes } from './platform.js';
-export type { BroadcastPort, Platform, Timers, Unsubscribe } from './platform.js';
+export type { BroadcastPort, Platform, StorageEstimateInfo, Timers, Unsubscribe } from './platform.js';
 export { httpTransport } from './transport/http.js';
 export type { FetchLike, HttpTransportOptions } from './transport/http.js';
 export { TransportError, classifyError } from './transport/types.js';

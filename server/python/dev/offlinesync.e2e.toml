@@ -5,6 +5,8 @@
 [[projects]]
 id = "dev"
 name = "Development"
+# The browser tests (examples/react-web/e2e) load the example app from vite preview.
+cors_origins = ["http://localhost:4173", "http://127.0.0.1:4173"]
 
 [projects.auth]
 type = "dev"
@@ -15,10 +17,12 @@ type = "static"
 [projects.authorization.grants.alice]
 "conf:*" = "readwrite"
 "e2e:*" = "readwrite"
+"ws:*" = "readwrite"
 
 [projects.authorization.grants.bob]
 "conf:*" = "readwrite"
 "e2e:*" = "readwrite"
+"ws:*" = "readwrite"
 
 [projects.authorization.grants.rita]
 "conf:*" = "read"

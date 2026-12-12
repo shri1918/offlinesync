@@ -19,7 +19,7 @@ from sqlalchemy import Engine, text
 from .admin import build_admin_router
 from .auth import AuthError, Principal, RequestInfo, build_authenticator, build_authorizer
 from .config import AppConfig, Settings
-from .db import check_role_is_restricted, make_engine, project_tx
+from .db import check_role_is_restricted, make_engine, project_tx, register_project
 from .protocol import PROTOCOL_VERSION, JsonObject, ProtocolError, is_valid_id
 from .service import ProjectRuntime, attach_stores, audit, bind_device, log_request, pull, push, status
 
@@ -95,13 +95,7 @@ def create_app(settings: Settings, config: AppConfig, engine: Engine | None = No
             for pid, rt in runtimes.items():
                 attach_stores(engine, rt)
                 with project_tx(engine, pid) as conn:
-                    conn.execute(
-                        text(
-                            "INSERT INTO projects (id, name) VALUES (:p, :n) "
-                            "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name"
-                        ),
-                        {"p": pid, "n": rt.config.name},
-                    )
+                    register_project(conn, pid, rt.config.name)
 
         await run_in_threadpool(prepare)
         yield

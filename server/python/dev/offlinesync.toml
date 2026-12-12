@@ -6,7 +6,7 @@ id = "dev"
 name = "Development"
 min_client_schema_version = 1
 current_schema_version = 1
-cors_origins = ["http://localhost:5173", "http://localhost:3000"]
+cors_origins = ["http://localhost:5173", "http://localhost:3000", "http://localhost:4173", "http://127.0.0.1:4173"]
 admin_show_record_values = true
 
 [projects.auth]

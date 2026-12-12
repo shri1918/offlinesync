@@ -1,25 +1,60 @@
 # Project Status
 
-Last updated: 2026-12-12 · Current phase: **3b — Existing tables (complete, awaiting review)** · Next: Phase 4, web (IndexedDB adapter, React hooks, examples)
+Last updated: 2026-12-12 · Current phase: **4 — Web integration (complete, awaiting review)** · Next: Phase 5, dashboard
 
 Phase 1's open questions were answered with the recommended defaults (Q1–Q9 option A) when Phase 2 was started.
 
 ## What works today
 
-| Component                                                 | State                           | Notes                                                                                                                                                                                    |
-| --------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@offlinesync/protocol`                                   | Implemented                     | Wire types for protocol v1, error codes, runtime validators for every message (server- and client-side).                                                                                 |
-| `@offlinesync/core`                                       | Implemented                     | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations, HTTP transport, in-memory storage adapter.                                               |
-| `@offlinesync/testing`                                    | Implemented                     | In-process protocol v1 server (**test-only**), fault-injecting fetch, crash-injecting adapter, storage adapter conformance suite, test clock.                                            |
-| Reference server (`server/python`)                        | Implemented                     | FastAPI + PostgreSQL: push/pull/status, conflicts, idempotency, row-level security, JWT/OIDC + custom auth, admin API, retention, CLI. See [guides/server.md](guides/server.md).         |
-| Protocol conformance suite (`tests/protocol-conformance`) | Implemented                     | Black-box suite for any server; SDK end-to-end tests against a real server.                                                                                                              |
-| Docker image + Compose                                    | Written, **not yet built**      | Docker Hub is unreachable where Phase 3 was built; the CI `docker` job builds the image and runs the conformance suite against it. Until that job has passed once, treat it as untested. |
-| Sync into existing tables                                 | Implemented                     | Map an entity to your own PostgreSQL table; your backend's own writes are synced too. See [guides/server.md](guides/server.md#syncing-into-your-existing-tables), ADR-0015.              |
-| `@offlinesync/web` (IndexedDB), `react`                   | Not started                     | Phase 4.                                                                                                                                                                                 |
-| `@offlinesync/sqlite`, `react-native`                     | Not started                     | Phase 6.                                                                                                                                                                                 |
-| Dashboard, examples, guides                               | Not started (server guide done) | Phases 4, 5, 7.                                                                                                                                                                          |
+| Component                                                 | State                      | Notes                                                                                                                                                                                     |
+| --------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@offlinesync/protocol`                                   | Implemented                | Wire types for protocol v1, error codes, runtime validators for every message (server- and client-side).                                                                                  |
+| `@offlinesync/core`                                       | Implemented                | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations, HTTP transport, in-memory storage adapter.                                                |
+| `@offlinesync/testing`                                    | Implemented                | In-process protocol v1 server (**test-only**), fault-injecting fetch, crash-injecting adapter, storage adapter conformance suite, test clock.                                             |
+| Reference server (`server/python`)                        | Implemented                | FastAPI + PostgreSQL: push/pull/status, conflicts, idempotency, row-level security, JWT/OIDC + custom auth, admin API, retention, CLI. See [guides/server.md](guides/server.md).          |
+| Protocol conformance suite (`tests/protocol-conformance`) | Implemented                | Black-box suite for any server; SDK end-to-end tests against a real server.                                                                                                               |
+| Docker image + Compose                                    | Written, **not yet built** | Docker Hub is unreachable where Phase 3 was built; the CI `docker` job builds the image and runs the conformance suite against it. Until that job has passed once, treat it as untested.  |
+| Sync into existing tables                                 | Implemented                | Map an entity to your own PostgreSQL table; your backend's own writes are synced too. See [guides/server.md](guides/server.md#syncing-into-your-existing-tables), ADR-0015.               |
+| `@offlinesync/web`                                        | Implemented                | IndexedDB storage adapter and browser platform (connectivity, lifecycle, Web Locks leadership, BroadcastChannel, storage persistence checks). See [guides/browser.md](guides/browser.md). |
+| `@offlinesync/react`                                      | Implemented                | Provider and hooks: live queries, records with sync metadata, mutations, status, conflicts, operations, events. See [guides/react.md](guides/react.md).                                   |
+| Examples                                                  | React (Vite), Next.js      | `examples/react-web` (task manager with service worker) and `examples/nextjs` (existing app with own login and tables), both with Playwright suites against the real server.              |
+| `@offlinesync/sqlite`, `react-native`                     | Not started                | Phase 6.                                                                                                                                                                                  |
+| Dashboard                                                 | Not started                | Phase 5.                                                                                                                                                                                  |
+| Guides                                                    | Partly written             | Quick start, React, browser, Next.js, server, troubleshooting. React Native, conflict resolution and API reference guides come with Phases 6–7.                                           |
 
 Nothing is published to npm or PyPI yet.
+
+## Phase 4 — web integration
+
+- **`@offlinesync/web`**: native IndexedDB adapter (ADR-0016) — `durability: 'strict'` commits, automatic database versioning when the schema's stores or indexes change (data kept; other tabs told via `onVersionChange`), `QuotaExceededError` → `QUOTA_EXCEEDED`. `browserPlatform()` — online/offline, `visibilitychange`/`pageshow`/`pagehide`, Web Locks leadership (with an immediate "another tab leads" signal), BroadcastChannel, `navigator.storage` persistence and quota checks reported as `storageWarning` events; optional `persist()` request.
+- **`@offlinesync/react`**: `OfflineSyncProvider` (StrictMode-safe start/stop), `useOfflineQuery`, `useOfflineRecord`, `useOfflineMutation`, `useSyncStatus`, `useOfflineReady`, `useConflicts`, `useOperations`, `useSyncEvent`, and `createOfflineSyncHooks<typeof schema>()` for schema-typed hooks. SSR-safe; renders no UI.
+- **Examples**: React task manager (create/edit/tick/delete, status bar, conflict and failed-change panels, storage warnings, hand-written service worker so the build reopens offline, one database per user). Next.js inventory app with its own cookie login and PostgreSQL tables: a `/api/sync-token` route issues 5-minute HS256 JWTs with team scopes, the server syncs the app's `items` table in place (ADR-0015), server-rendered pages and a server action keep using SQL.
+- **Server**: JWT `secret_env` (HS256 secret from the environment instead of the config file); `table-setup` now works on a database the server has never started on.
+- **Guides**: quick start, React, browser, Next.js, troubleshooting.
+
+Bugs found and fixed in this phase:
+
+1. **Tab coordination was keyed by the client's `name` option (default `'default'`), not by its database.** Two clients with different databases on one origin — e.g. Alice in one tab and Bob in another — shared one leader lock, so only one of them ever synced. Coordination now defaults to the storage adapter's `id` (`indexeddb:<name>`). Found by the IndexedDB benchmark; covered by a real-browser test that fails without the fix.
+2. **`start()` returned before leadership was known**, so `await start(); await syncNow()` was skipped as `notLeader` in the tab that was about to lead. `start()` now waits until the platform reports "acquired" or "another tab leads" (bounded at 1 s).
+3. **The engine reported `phase: 'idle'` before `start()` finished**, so a status subscriber could call the API and get `NotStartedError`. `phase` now leaves `stopped` only when the client is usable.
+4. **`table-setup --apply` failed on a fresh database with existing rows** (the backfill referenced a project row that only server startup created; the test fixture had masked it). Found by the Next.js example's seed data; covered by a new test that fails without the fix.
+5. **`useOfflineQuery` ignored changes to a query's `filter` function** (the stable-query key was a JSON serialization, which drops functions). Covered by a test that fails without the fix.
+6. **The example's service worker served a blank page offline** because cached assets missed on `Vary: Origin`; it now matches with `ignoreVary`. Found by the Playwright offline-reload test.
+7. Controlled checkboxes snapped back while the local write committed; both examples now show the value optimistically, and the React guide documents the pattern.
+
+A failing `getAuthToken` (e.g. the app's token route unreachable while offline) is now reported as a retryable network failure without sending the request.
+
+Tests:
+
+- **Every engine, scenario and property test also runs on the IndexedDB adapter** (`pnpm test:idb`, fake-indexeddb): 123 tests, part of `pnpm check` and CI.
+- **Real browser** (`pnpm test:browser`, Vitest browser mode): the storage adapter conformance suite, Web Locks/BroadcastChannel behaviour, two tabs on one database, two databases on one origin — 15 tests, passing in Google Chrome 158 locally.
+- **React hooks** (jsdom): live queries in StrictMode, status, remote changes, records with metadata, conflict resolution, failed operations, query identity — 5 tests.
+- **Example apps end to end** (Playwright, Chrome, real Python server and PostgreSQL):
+  - React: offline creates/edits/deletes, reload while offline through the service worker, reconnect; a same-field conflict between two users resolved in the UI while a different field merges; two tabs sharing data offline. 3 tests, 15/15 passing with `--repeat-each 5`.
+  - Next.js: device edits appear in the server-rendered report from SQL; the app's own SQL update reaches the device; another team never sees the data; an offline edit colliding with a teammate's is resolved; the token route requires a session and scopes tokens. 3 tests, passing on three consecutive runs.
+- Totals: 174 Node tests (8 skipped without a server), 123 on IndexedDB, 15 in the browser, 6 Playwright, 64 pytest, 55 against the real server.
+
+Firefox and WebKit runs are configured in CI (`browser` job, matrix of three engines) but have **not been run yet**: only Chrome is available where this phase was built. The offline-reload step is Chromium-only in the React suite, because Playwright's Firefox does not support service workers.
 
 ## Phase 3b — existing tables
 
@@ -80,7 +115,19 @@ Two further bugs were found by the lifecycle tests and fixed: `pause()` during a
 
 ## Benchmarks
 
-`pnpm build && pnpm bench` measures engine overhead with the in-memory adapter and in-process server (no real disk or network). On a 2-vCPU Xeon @ 2.3 GHz, Node 22, 2,000 records: local create ≈ 0.7 ms/record, push ≈ 0.24 ms/op, initial pull ≈ 13 µs/record, indexed query ≈ 1.9 ms. These are **not** IndexedDB or SQLite numbers; those come with their adapters.
+Engine overhead (`pnpm build && pnpm bench`, in-memory adapter, in-process server, Node 22, 2-vCPU Xeon @ 2.3 GHz, 2,000 records): local create ≈ 0.7 ms/record, push ≈ 0.24 ms/op, initial pull ≈ 13 µs/record, indexed query ≈ 1.9 ms.
+
+IndexedDB in Google Chrome 158 (`pnpm bench:browser`, headless, 2-vCPU Xeon @ 2.1 GHz VM, in-page test server, 2,000 records, two runs):
+
+| Measurement                                           | Result                        |
+| ----------------------------------------------------- | ----------------------------- |
+| Local create (one durable transaction each, `strict`) | 1.7–1.8 ms per record         |
+| Indexed equality query returning 1,000 records        | ≈ 80 ms                       |
+| Indexed range query returning 100 records             | ≈ 7–8 ms                      |
+| Push of 2,000 operations (batches of 200), incl. acks | ≈ 2.3 ms per operation        |
+| Initial pull of 2,000 records into an empty database  | ≈ 0.6 ms per record (≈ 1.2 s) |
+
+These are measurements on a slow shared VM, not a claim about your users' devices; run `pnpm bench:browser` on yours. Push spends most of its time in IndexedDB requests while applying acknowledgements; batching those further is a possible optimisation.
 
 ## Known limitations
 
@@ -88,7 +135,7 @@ Design-level (see [10-risks-and-tradeoffs.md](architecture/10-risks-and-tradeoff
 
 - Read authorization is per scope, not per record. Moving a record between scopes is not supported.
 - Conflict detection is per top-level field; nested objects and arrays are whole values; no counters or list operations.
-- Unsynced data in browser storage can be evicted by the browser (relevant once the IndexedDB adapter exists).
+- Unsynced data in browser storage can be evicted by the browser unless the origin has persistent storage; the SDK warns (`storageWarning`) and can request persistence, but cannot prevent eviction.
 - No attachments. No encryption at rest. No guaranteed background sync.
 
 Implementation, as of Phase 2:
@@ -100,6 +147,12 @@ Implementation, as of Phase 2:
 - Conflict `base` values are only available while the device's server copy is still at the op's base version; otherwise `base` is `null`.
 - TypeScript is pinned to 6.0.3 because typescript-eslint does not support TypeScript 7 yet.
 - The SDK does not call `GET /sync/status` yet; admin-requested resyncs and revocations reach it through pull responses (`410`, `403`).
+
+Web, as of Phase 4:
+
+- `syncNow()` in a tab that is not the leader forwards the request to the leading tab and returns `skipped: 'notLeader'` without waiting for that tab's result.
+- The Next.js example has no service worker, so it cannot be opened with no network at all (it keeps working offline once loaded). The React example's worker is a starting point, not a general-purpose PWA setup.
+- No SQLite / React Native adapter yet (Phase 6).
 
 Server, as of Phase 3:
 

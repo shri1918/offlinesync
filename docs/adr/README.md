@@ -19,3 +19,4 @@ Format: context → decision → consequences. Status is **Proposed** until revi
 | [0013](0013-snapshot-and-duplicate-semantics.md) | Cursorless pulls are snapshots; duplicate replays are not current state             | Accepted |
 | [0014](0014-server-implementation-choices.md)    | Server: explicit SQL in a thread pool, forced RLS, TOML config, SHA-256 admin token | Accepted |
 | [0015](0015-existing-tables.md)                  | Sync entities into existing application tables (mapping, trigger, tombstones)       | Accepted |
+| [0016](0016-browser-packages.md)                 | Browser packages: native IndexedDB, browser platform, thin React bindings           | Accepted |

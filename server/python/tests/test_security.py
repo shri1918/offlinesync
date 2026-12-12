@@ -252,6 +252,24 @@ def test_jwt_config_rejects_unsafe_options() -> None:
         JwtAuthenticator({"jwks_url": "http://idp/jwks", "audience": "a"})
 
 
+def test_jwt_secret_from_environment() -> None:
+    import jwt as pyjwt
+
+    from offlinesync_server.auth import JwtAuthenticator, RequestInfo
+
+    secret = "s" * 40
+    auth = JwtAuthenticator(
+        {"secret_env": "APP_SYNC_SECRET", "audience": "a"}, env={"APP_SYNC_SECRET": secret}
+    )
+    token = pyjwt.encode({"sub": "u1", "aud": "a", "exp": 4102444800}, secret, algorithm="HS256")
+    principal = auth.authenticate(RequestInfo(headers={"authorization": f"Bearer {token}"}, client_host=None))
+    assert principal.subject == "u1"
+    with pytest.raises(ValueError, match="APP_SYNC_SECRET"):
+        JwtAuthenticator({"secret_env": "APP_SYNC_SECRET", "audience": "a"}, env={})
+    with pytest.raises(ValueError, match="32"):
+        JwtAuthenticator({"secret_env": "S", "audience": "a"}, env={"S": "short"})
+
+
 def test_trusted_header_only_from_trusted_proxies(engine: Any, config_dir: Path, clean: None) -> None:
     def proxy(raw: dict[str, Any]) -> None:
         raw["projects"][0]["auth"] = {"type": "trusted-header", "trusted_proxies": ["10.0.0.0/8"]}

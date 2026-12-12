@@ -62,6 +62,7 @@ export function crashingAdapter(inner: StorageAdapter): CrashingAdapter {
 
   return {
     name: inner.name,
+    ...(inner.id !== undefined ? { id: inner.id } : {}),
     capabilities: inner.capabilities,
     get calls() {
       return calls;

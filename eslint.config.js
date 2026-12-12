@@ -1,10 +1,21 @@
 // @ts-check
 import js from '@eslint/js';
 import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/node_modules/**', '**/coverage/**'] },
+  {
+    ignores: [
+      '**/dist/**',
+      '**/node_modules/**',
+      '**/coverage/**',
+      '**/.next/**',
+      '**/test-results/**',
+      '**/playwright-report/**',
+      'examples/nextjs/next-env.d.ts',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {
@@ -35,6 +46,24 @@ export default tseslint.config(
         { name: 'indexedDB', message: 'core must not use IndexedDB directly; use a StorageAdapter.' },
         { name: 'localStorage', message: 'core must not use localStorage.' },
       ],
+    },
+  },
+  {
+    // Benchmarks report their measurements on the console.
+    files: ['packages/*/bench/**/*.ts'],
+    rules: { 'no-console': 'off' },
+  },
+  {
+    // Example apps report unexpected failures to the browser console.
+    files: ['examples/**/*.ts', 'examples/**/*.tsx'],
+    rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
+  },
+  {
+    files: ['packages/react/**/*.tsx', 'examples/**/*.tsx'],
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
     },
   },
   {

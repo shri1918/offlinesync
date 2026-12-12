@@ -38,7 +38,10 @@ export interface OfflineSyncConfig<S extends Schema> {
   scopes: readonly string[];
   /** Scope used by `create()` when several scopes are subscribed and none is given. */
   defaultScope?: string;
-  /** Distinguishes several OfflineSync instances in one app (used for tab coordination). */
+  /**
+   * Key for coordination between tabs (leader election, change notifications). Defaults to the storage
+   * adapter's `id`, so clients on the same database coordinate and clients on different databases do not.
+   */
   name?: string;
   options?: Partial<Omit<EngineOptions, 'retry'>> & { retry?: Partial<RetryOptions> };
   /**
@@ -93,7 +96,8 @@ export interface OfflineSync<S extends Schema> {
   setScopes(scopes: readonly string[]): Promise<void>;
   resetLocalData(options?: { discardPending?: boolean }): Promise<void>;
   collection<N extends EntityName<S>>(name: N): Collection<EntityOf<S, N> & object>;
-  readonly status: { get(): SyncStatus; subscribe(cb: (s: SyncStatus) => void): Unsubscribe };
+  /** Function-valued so they can be passed around unbound (e.g. to React's useSyncExternalStore). */
+  readonly status: { get: () => SyncStatus; subscribe: (cb: (s: SyncStatus) => void) => Unsubscribe };
   on<K extends keyof SyncEventMap>(event: K, listener: Listener<SyncEventMap[K]>): Unsubscribe;
   readonly conflicts: {
     list(filter?: { entity?: string }): Promise<ConflictView[]>;
@@ -164,7 +168,7 @@ export function createOfflineSync<S extends Schema>(config: OfflineSyncConfig<S>
     indexedFields: (entity) => config.schema.entities[entity]?.indexes ?? [],
   };
 
-  const name = config.name ?? 'default';
+  const name = config.name ?? config.storage.id ?? 'default';
   const layout = buildLayout(config.schema);
   let started = false;
   let coordinator: SyncCoordinator | null = null;
@@ -206,7 +210,8 @@ export function createOfflineSync<S extends Schema>(config: OfflineSyncConfig<S>
     const lastSyncedAt = await ctx.storage.transaction('readonly', ['meta'], (tx) =>
       getMeta<number>(tx, META.lastSyncedAt),
     );
-    status.update({ lastSyncedAt: lastSyncedAt ?? null, blockedReason: null, phase: 'idle' });
+    // Phase stays 'stopped' until the API is usable: subscribers treat phase !== 'stopped' as "ready".
+    status.update({ lastSyncedAt: lastSyncedAt ?? null, blockedReason: null });
   }
 
   function makeCollection<T extends object>(entity: string): Collection<T> {
@@ -324,6 +329,16 @@ export function createOfflineSync<S extends Schema>(config: OfflineSyncConfig<S>
       );
       await coordinator.refreshCounts();
       coordinator.start();
+      // Settle leadership before returning, so `await start(); await syncNow()` syncs in the leading tab.
+      // Bounded, in case a platform reports neither outcome.
+      await new Promise<void>((resolve) => {
+        const timer = platform.timers.setTimeout(resolve, 1_000);
+        void coordinator?.leadershipSettled.then(() => {
+          platform.timers.clearTimeout(timer);
+          resolve();
+        });
+      });
+      if (status.get().phase === 'stopped') status.update({ phase: 'idle' });
     },
     async stop() {
       if (!started) return;

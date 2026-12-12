@@ -1,0 +1,28 @@
+{
+  "name": "@offlinesync/web",
+  "version": "0.0.0",
+  "description": "Browser support for OfflineSync: IndexedDB storage adapter and browser platform (connectivity, lifecycle, tab coordination).",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "directory": "packages/web"
+  },
+  "dependencies": {
+    "@offlinesync/core": "workspace:*"
+  }
+}
