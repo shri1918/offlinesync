@@ -1,22 +1,43 @@
 # Project Status
 
-Last updated: 2026-12-11 · Current phase: **2 — Core SDK (complete, awaiting review)** · Next: Phase 3, reference server
+Last updated: 2026-12-12 · Current phase: **3 — Reference server (complete, awaiting review)** · Next: Phase 3b, sync into existing tables; then Phase 4, web
 
 Phase 1's open questions were answered with the recommended defaults (Q1–Q9 option A) when Phase 2 was started.
 
 ## What works today
 
-| Package                                 | State       | Notes                                                                                                                                         |
-| --------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@offlinesync/protocol`                 | Implemented | Wire types for protocol v1, error codes, runtime validators for every message (server- and client-side).                                      |
-| `@offlinesync/core`                     | Implemented | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations, HTTP transport, in-memory storage adapter.    |
-| `@offlinesync/testing`                  | Implemented | In-process protocol v1 server (**test-only**), fault-injecting fetch, crash-injecting adapter, storage adapter conformance suite, test clock. |
-| `@offlinesync/web` (IndexedDB), `react` | Not started | Phase 4.                                                                                                                                      |
-| `@offlinesync/sqlite`, `react-native`   | Not started | Phase 6.                                                                                                                                      |
-| Reference server (FastAPI/PostgreSQL)   | Not started | Phase 3.                                                                                                                                      |
-| Dashboard, examples, guides             | Not started | Phases 4, 5, 7.                                                                                                                               |
+| Component                                                 | State                           | Notes                                                                                                                                                                                    |
+| --------------------------------------------------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@offlinesync/protocol`                                   | Implemented                     | Wire types for protocol v1, error codes, runtime validators for every message (server- and client-side).                                                                                 |
+| `@offlinesync/core`                                       | Implemented                     | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations, HTTP transport, in-memory storage adapter.                                               |
+| `@offlinesync/testing`                                    | Implemented                     | In-process protocol v1 server (**test-only**), fault-injecting fetch, crash-injecting adapter, storage adapter conformance suite, test clock.                                            |
+| Reference server (`server/python`)                        | Implemented                     | FastAPI + PostgreSQL: push/pull/status, conflicts, idempotency, row-level security, JWT/OIDC + custom auth, admin API, retention, CLI. See [guides/server.md](guides/server.md).         |
+| Protocol conformance suite (`tests/protocol-conformance`) | Implemented                     | Black-box suite for any server; SDK end-to-end tests against a real server.                                                                                                              |
+| Docker image + Compose                                    | Written, **not yet built**      | Docker Hub is unreachable where Phase 3 was built; the CI `docker` job builds the image and runs the conformance suite against it. Until that job has passed once, treat it as untested. |
+| Sync into existing tables                                 | Not started                     | Phase 3b. Today the server stores records in its own `sync_records` table.                                                                                                               |
+| `@offlinesync/web` (IndexedDB), `react`                   | Not started                     | Phase 4.                                                                                                                                                                                 |
+| `@offlinesync/sqlite`, `react-native`                     | Not started                     | Phase 6.                                                                                                                                                                                 |
+| Dashboard, examples, guides                               | Not started (server guide done) | Phases 4, 5, 7.                                                                                                                                                                          |
 
-Nothing is published to npm yet. **There is no production server yet**, so the SDK can only be used against the test server or against your own implementation of the protocol.
+Nothing is published to npm or PyPI yet.
+
+## Phase 3 — reference server
+
+- Push: scope rows locked in sorted order before any seq is allocated and held until commit (gap-free feed, ADR-0005); one savepoint per op; idempotency by `(project, opId)` with request hash; per-record blocking after a conflict or rejection; field-level conflicts with `manual`, `lastWriteWins`, `serverWins`, field groups, delete/update policies and resurrection; read-only fields; JSON Schema validation of the merged record; size limits.
+- Pull: `REPEATABLE READ` snapshot, latest-state feed by `last_seq`, tombstones (omitted on first pull), opaque cursors, `410` below the tombstone horizon.
+- Security: PostgreSQL row-level security on every table (`FORCE`), startup refusal for superuser/`BYPASSRLS` roles, device binding, per-scope authorization on every request, per-record write hook, HTTPS enforcement, body/batch/record limits, per-device rate limiting, audit log, record values hidden from admins by default.
+- Auth: JWT via JWKS or key (asymmetric by default; `none` and key confusion refused), trusted proxy header, custom factories; authorization from token claims, static grants or custom code.
+- Admin API for the dashboard: overview, entities, devices (revoke, reactivate, request resync), operations, conflicts (dismiss), activity, audit log, retention.
+- CLI: `serve`, `migrate`, `gc`, `admin-token`, `check-config`.
+
+Tests:
+
+- **41 pytest tests** against real PostgreSQL 16 as a non-superuser role (so RLS is enforced as in production): protocol behaviour, every conflict policy, rejections, request errors, isolation at SQL level and through the API, JWT attacks, HTTPS/proxy handling, limits, rate limiting, admin API, retention.
+- **Concurrency test:** 8 writers stalling mid-transaction plus a reader pulling continuously; the reader must see every record and seqs must be contiguous. Removing the scope lock makes it fail (181 of 240 records missed), so it really guards the guarantee.
+- **Fuzzing (Hypothesis):** random request bodies never produce a 500. This found that Python's JSON parser accepted `NaN`/`Infinity`; the server now refuses non-standard JSON.
+- **Conformance suite:** 13 black-box checks, passing against both the test server and the Python server.
+- **SDK end to end against the Python server:** brief scenarios 1, 2, 3, 5, 6, 7, 8, 9, plus a randomized three-device convergence test with lost/duplicated/corrupt responses and crashes (passes 200 runs locally, 15 per CI run).
+- ruff and mypy `--strict` pass.
 
 ### Implemented in `@offlinesync/core`
 
@@ -65,7 +86,16 @@ Implementation, as of Phase 2:
 - The in-memory adapter copies a table on each write transaction and scans for queries (O(n)). It is meant for tests, Node scripts and SSR, not large datasets.
 - Queries support equality/`in`/range on indexed fields plus in-memory filtering and sorting; there are no joins or aggregates.
 - `syncStalled` is emitted after every cycle once an op has 10+ attempts (not de-duplicated).
-- Telemetry counts are sent with pushes but nothing consumes them until the server and dashboard exist.
+- Telemetry counts sent with pushes are stored per device by the server; the dashboard (Phase 5) will display them.
 - Conflict `base` values are only available while the device's server copy is still at the op's base version; otherwise `base` is `null`.
 - TypeScript is pinned to 6.0.3 because typescript-eslint does not support TypeScript 7 yet.
-- The folder is not under git yet (deleting files in the connected folder is not permitted in the session that created it); run `git init` before Phase 3.
+- The SDK does not call `GET /sync/status` yet; admin-requested resyncs and revocations reach it through pull responses (`410`, `403`).
+
+Server, as of Phase 3:
+
+- Records live in the server's own `sync_records` table (JSONB). Syncing into existing application tables is Phase 3b.
+- The rate limiter is per process; a global limit needs the reverse proxy.
+- `sync_operations` grows by one row per client operation and is not pruned (it is the idempotency record); partitioning is a later optimisation.
+- Admins can dismiss conflicts on the server but not edit records; the device keeps its own copy of a conflict until the app resolves it.
+- No attachments (`501`).
+- Network-level fault injection (Toxiproxy) and server throughput benchmarks are not done yet.

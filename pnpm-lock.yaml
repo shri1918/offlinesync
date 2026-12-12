@@ -56,6 +56,18 @@ importers:
         specifier: workspace:*
         version: link:../protocol
 
+  tests/protocol-conformance:
+    dependencies:
+      '@offlinesync/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@offlinesync/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      '@offlinesync/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
 packages:
 
   '@babel/helper-string-parser@7.29.17':

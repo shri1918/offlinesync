@@ -1,0 +1,45 @@
+# Development / test configuration. NOT for production: uses the "dev" authenticator (the bearer token is
+# the user name) and static grants. See docs/guides/server.md for a production configuration.
+
+[[projects]]
+id = "dev"
+name = "Development"
+min_client_schema_version = 1
+current_schema_version = 1
+cors_origins = ["http://localhost:5173", "http://localhost:3000"]
+admin_show_record_values = true
+
+[projects.auth]
+type = "dev"
+
+[projects.authorization]
+type = "static"
+
+# alice and bob share workspaces; rita can only read conf:a; otto has no access to anything but public:*.
+[projects.authorization.grants.alice]
+"conf:*" = "readwrite"
+"ws:*" = "readwrite"
+"e2e:*" = "readwrite"
+
+[projects.authorization.grants.bob]
+"conf:*" = "readwrite"
+"ws:*" = "readwrite"
+"e2e:*" = "readwrite"
+
+[projects.authorization.grants.rita]
+"conf:*" = "read"
+
+[projects.authorization.grants."*"]
+"public:*" = "read"
+
+[projects.entities.tasks]
+conflict = "manual"
+
+[projects.entities.projects]
+
+[projects.entities.notes]
+conflict = "lastWriteWins"
+
+[projects.limits]
+rate_per_second = 0
+max_push_operations = 500

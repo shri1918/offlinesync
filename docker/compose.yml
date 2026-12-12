@@ -1,0 +1,50 @@
+# Local development stack: PostgreSQL + migrations + OfflineSync server on http://localhost:8000/sync
+#
+#   docker compose -f docker/compose.yml up --build
+#
+# Uses server/python/dev/offlinesync.toml: the "dev" authenticator (bearer token = user name) and static
+# grants. NOT for production — see docs/guides/server.md for the production setup (JWT auth, TLS, secrets).
+
+name: offlinesync-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev-only-superuser-password}
+      OFFLINESYNC_DB_PASSWORD: ${OFFLINESYNC_DB_PASSWORD:-dev-only-app-password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-offlinesync.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d offlinesync']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: ../server/python
+    command: ['migrate']
+    environment: &server-env
+      OFFLINESYNC_DATABASE_URL: postgresql://offlinesync:${OFFLINESYNC_DB_PASSWORD:-dev-only-app-password}@db:5432/offlinesync
+      OFFLINESYNC_ENV: development
+      OFFLINESYNC_ADMIN_TOKEN_SHA256: ${OFFLINESYNC_ADMIN_TOKEN_SHA256:-}
+    volumes:
+      - ../server/python/dev:/config:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  server:
+    build: ../server/python
+    environment: *server-env
+    volumes:
+      - ../server/python/dev:/config:ro
+    ports:
+      - '127.0.0.1:8000:8000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

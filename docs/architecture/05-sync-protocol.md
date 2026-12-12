@@ -221,18 +221,18 @@ Request-level errors use this envelope and an appropriate HTTP status:
 }
 ```
 
-| HTTP | `code`                                                           | Retryable        | Notes                                          |
-| ---- | ---------------------------------------------------------------- | ---------------- | ---------------------------------------------- |
-| 400  | `MALFORMED_REQUEST`, `INVALID_CURSOR`, `UNKNOWN_SCOPE_FORMAT`    | no               |                                                |
-| 401  | `UNAUTHENTICATED`, `TOKEN_EXPIRED`                               | after re-auth    |                                                |
-| 403  | `FORBIDDEN`, `DEVICE_REVOKED`, `DEVICE_OWNED_BY_OTHER_PRINCIPAL` | no               | access may be restored later; client keeps ops |
-| 404  | `UNKNOWN_PROJECT`                                                | no               |                                                |
-| 410  | `CURSOR_EXPIRED`                                                 | full resync      |                                                |
-| 413  | `PAYLOAD_TOO_LARGE`                                              | split batch      |                                                |
-| 426  | `PROTOCOL_UPGRADE_REQUIRED`, `SCHEMA_UPGRADE_REQUIRED`           | after app update |                                                |
-| 429  | `RATE_LIMITED`                                                   | yes              | `Retry-After` header                           |
-| 500  | `INTERNAL_ERROR`                                                 | yes              |                                                |
-| 503  | `UNAVAILABLE`, `TEMPORARY_FAILURE`                               | yes              | `Retry-After` header                           |
+| HTTP | `code`                                                                          | Retryable        | Notes                                                                    |
+| ---- | ------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------ |
+| 400  | `MALFORMED_REQUEST`, `INVALID_CURSOR`, `UNKNOWN_SCOPE_FORMAT`, `HTTPS_REQUIRED` | no               |                                                                          |
+| 401  | `UNAUTHENTICATED`, `TOKEN_EXPIRED`                                              | after re-auth    |                                                                          |
+| 403  | `FORBIDDEN`, `DEVICE_REVOKED`, `DEVICE_OWNED_BY_OTHER_PRINCIPAL`                | no               | access may be restored later; client keeps ops                           |
+| 404  | `UNKNOWN_PROJECT`                                                               | no               |                                                                          |
+| 410  | `CURSOR_EXPIRED`                                                                | full resync      | Also sent once per scope when an administrator requests a device resync. |
+| 413  | `PAYLOAD_TOO_LARGE`                                                             | split batch      |                                                                          |
+| 426  | `PROTOCOL_UPGRADE_REQUIRED`, `SCHEMA_UPGRADE_REQUIRED`                          | after app update |                                                                          |
+| 429  | `RATE_LIMITED`                                                                  | yes              | `Retry-After` header                                                     |
+| 500  | `INTERNAL_ERROR`                                                                | yes              |                                                                          |
+| 503  | `UNAVAILABLE`, `TEMPORARY_FAILURE`                                              | yes              | `Retry-After` header                                                     |
 
 Per-operation error codes (inside `results[].error`):
 

@@ -9,9 +9,16 @@
     "paths": {
       "@offlinesync/protocol": ["./packages/protocol/src/index.ts"],
       "@offlinesync/core": ["./packages/core/src/index.ts"],
-      "@offlinesync/testing": ["./packages/testing/src/index.ts"]
+      "@offlinesync/testing": ["./packages/testing/src/index.ts"],
+      "@offlinesync/conformance": ["./tests/protocol-conformance/src/index.ts"]
     },
     "types": ["node"]
   },
-  "include": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts", "vitest.config.ts"]
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "vitest.config.ts",
+    "tests/*/src/**/*.ts",
+    "tests/*/test/**/*.ts"
+  ]
 }

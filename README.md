@@ -8,7 +8,9 @@ No paid tiers, no managed cloud, no mandatory external services. You host the se
 
 ## Status
 
-**Phase 2 complete: core SDK.** `@offlinesync/protocol`, `@offlinesync/core` and `@offlinesync/testing` are implemented and tested (140 tests plus a property-based fault-injection test). There is **no production server yet** (Phase 3), no IndexedDB adapter or React hooks yet (Phase 4). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+**Phase 3 complete: core SDK + reference server.** The TypeScript SDK (`@offlinesync/protocol`, `core`, `testing`) and the self-hosted FastAPI + PostgreSQL server work end to end, verified by a protocol conformance suite and SDK end-to-end tests against the real server. There is no IndexedDB adapter or React hooks yet (Phase 4). See [docs/STATUS.md](docs/STATUS.md) for exactly what works and what does not.
+
+Run the server locally: `docker compose -f docker/compose.yml up --build` (see [docs/guides/server.md](docs/guides/server.md)).
 
 ## Development
 
@@ -21,6 +23,13 @@ pnpm test         # unit, scenario, conformance and property tests
 pnpm check        # build + typecheck + lint + format check + tests (what CI runs)
 pnpm test:property  # longer property-based run
 pnpm bench        # engine benchmarks (after build)
+```
+
+Server (needs PostgreSQL and [uv](https://docs.astral.sh/uv/)):
+
+```sh
+cd server/python && uv sync && uv run pytest     # OFFLINESYNC_TEST_ADMIN_URL=postgresql://postgres:…@localhost/postgres
+./scripts/test-python-server.sh                  # conformance + SDK end-to-end against the real server
 ```
 
 ## Start here
