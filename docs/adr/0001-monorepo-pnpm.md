@@ -8,7 +8,7 @@ The SDK is several packages (protocol, core, web, react, sqlite, react-native, t
 
 ## Decision
 
-One repository. TypeScript packages managed with pnpm workspaces; no Turborepo/Nx until CI time justifies it. The Python server uses `uv` inside `server/python`. Wire types live in a separate zero-dependency `@offlinesync/protocol` package so third-party TypeScript backends can use them without the sync engine.
+One repository. TypeScript packages managed with pnpm workspaces; no Turborepo/Nx until CI time justifies it. The Python server uses `uv` inside `server/python`. Wire types live in a separate zero-dependency `@offline-sync/protocol` package so third-party TypeScript backends can use them without the sync engine.
 
 ## Consequences
 

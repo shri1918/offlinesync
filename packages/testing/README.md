@@ -1,4 +1,4 @@
-# @offlinesync/testing
+# @offline-sync/testing
 
 Tools for testing OfflineSync integrations and adapters:
 
@@ -10,7 +10,7 @@ Tools for testing OfflineSync integrations and adapters:
 
 ```ts
 import { describe, it } from 'vitest';
-import { storageAdapterConformance } from '@offlinesync/testing';
+import { storageAdapterConformance } from '@offline-sync/testing';
 
 storageAdapterConformance(
   'my adapter',

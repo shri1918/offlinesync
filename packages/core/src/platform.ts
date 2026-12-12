@@ -20,7 +20,7 @@ export interface Timers {
 
 /**
  * Everything the sync core needs from its runtime. Browser and React Native implementations live in
- * @offlinesync/web and @offlinesync/react-native; `minimalPlatform()` works anywhere with WebCrypto.
+ * @offline-sync/web and @offline-sync/react-native; `minimalPlatform()` works anywhere with WebCrypto.
  */
 export interface Platform {
   /** `true`/`false` when the platform knows; `'unknown'` otherwise. Treated as a hint only. */

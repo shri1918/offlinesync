@@ -3,7 +3,7 @@
 // reconnect and after every change.
 import * as BackgroundTask from 'expo-background-task';
 import * as TaskManager from 'expo-task-manager';
-import { runBackgroundSync } from '@offlinesync/react-native';
+import { runBackgroundSync } from '@offline-sync/react-native';
 import { sync } from './sync';
 
 const TASK = 'offlinesync-background-sync';

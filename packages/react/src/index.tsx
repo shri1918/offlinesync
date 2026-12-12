@@ -29,7 +29,7 @@ import {
   type Schema,
   type SyncEventMap,
   type SyncStatus,
-} from '@offlinesync/core';
+} from '@offline-sync/core';
 
 // The context is untyped at runtime; `createOfflineSyncHooks<S>()` adds the schema's types back.
 type AnySync = OfflineSync<Schema>;

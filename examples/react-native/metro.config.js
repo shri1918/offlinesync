@@ -1,4 +1,4 @@
-// Metro configuration for running this example inside the OfflineSync repository: the @offlinesync/*
+// Metro configuration for running this example inside the OfflineSync repository: the @offline-sync/*
 // packages are linked from ../../packages (their built output; run `pnpm build` at the root first). An
 // app that installs the packages from npm needs none of this — Expo's default config is enough.
 const path = require('node:path');
@@ -8,10 +8,10 @@ const root = path.resolve(__dirname, '../..');
 const config = getDefaultConfig(__dirname);
 config.watchFolders = [path.join(root, 'packages')];
 
-// The @offlinesync/* packages, from the repository (their package.json "exports" point at dist/).
+// The @offline-sync/* packages, from the repository (their package.json "exports" point at dist/).
 config.resolver.extraNodeModules = Object.fromEntries(
   ['core', 'protocol', 'react', 'react-native', 'sqlite'].map((p) => [
-    `@offlinesync/${p}`,
+    `@offline-sync/${p}`,
     path.join(root, 'packages', p),
   ]),
 );

@@ -1,8 +1,25 @@
 {
-  "name": "@offlinesync/testing",
-  "version": "0.0.0",
-  "description": "Test harness for OfflineSync: in-process protocol server, fault injection, crash simulation, adapter conformance suite.",
+  "name": "@offline-sync/testing",
+  "version": "0.1.0",
+  "description": "Test helpers for OfflineSync apps: an in-memory protocol server, fault injection, a storage adapter conformance suite.",
+  "keywords": [
+    "offline-first",
+    "sync",
+    "offline",
+    "local-first",
+    "testing"
+  ],
   "license": "MIT",
+  "author": "OfflineSync contributors",
+  "homepage": "https://github.com/shri1918/offlinesync/tree/main/packages/testing#readme",
+  "bugs": {
+    "url": "https://github.com/shri1918/offlinesync/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shri1918/offlinesync.git",
+    "directory": "packages/testing"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -15,15 +32,20 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "directory": "packages/testing"
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
-    "@offlinesync/protocol": "workspace:*",
-    "@offlinesync/core": "workspace:*"
+    "@offline-sync/protocol": "workspace:*",
+    "@offline-sync/core": "workspace:*"
   }
 }

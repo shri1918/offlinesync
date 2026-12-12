@@ -165,7 +165,11 @@ def make_engine(url: str, pool_size: int = 10) -> Engine:
     # psycopg 3 driver; accept plain postgresql:// URLs.
     if url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url[len("postgresql://") :]
-    return create_engine(url, pool_size=pool_size, max_overflow=pool_size, pool_pre_ping=True)
+    # hide_parameters: SQLAlchemy otherwise puts statement parameters (users' record data, tokens'
+    # subjects) into exception messages, which end up in the server's error logs.
+    return create_engine(
+        url, pool_size=pool_size, max_overflow=pool_size, pool_pre_ping=True, hide_parameters=True
+    )
 
 
 @contextmanager

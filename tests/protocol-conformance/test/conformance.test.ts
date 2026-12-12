@@ -4,7 +4,7 @@
  *   2. a real server when OFFLINESYNC_SERVER_URL is set (e.g. the Python reference server; see
  *      scripts/test-python-server.sh). Tokens default to the dev config's users.
  */
-import { MemoryServer } from '@offlinesync/testing';
+import { MemoryServer } from '@offline-sync/testing';
 import { describe, it } from 'vitest';
 import { protocolConformance } from '../src/index.js';
 
@@ -17,7 +17,7 @@ const memory = new MemoryServer({
 
 protocolConformance(
   {
-    name: 'MemoryServer (@offlinesync/testing)',
+    name: 'MemoryServer (@offline-sync/testing)',
     baseUrl: 'https://memory.test/sync',
     project: 'conf',
     scope: 'conf:a',

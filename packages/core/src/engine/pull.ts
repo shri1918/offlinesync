@@ -1,4 +1,4 @@
-import type { PullResponse } from '@offlinesync/protocol';
+import type { PullResponse } from '@offline-sync/protocol';
 import type { CursorRow, Shadow } from '../storage/rows.js';
 import type { ErrorClass } from '../transport/types.js';
 import { classifyError } from '../transport/types.js';

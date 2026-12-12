@@ -15,9 +15,9 @@ Exit: open questions answered; API and protocol frozen as `v0` draft.
 ## Phase 2 — Core SDK · XL — ✅ done
 
 - Monorepo scaffolding (pnpm, tsconfig strict, ESLint, Prettier, Vitest, CI skeleton, Changesets)
-- `@offlinesync/protocol`: wire types, error codes, runtime validators
-- `@offlinesync/core`: StorageAdapter/Transport/Platform interfaces; in-memory adapter; UUIDv7; collections + query evaluator; write path; operation manager and lifecycle; shadow/overlay + rebase; push worker; pull worker with CAS cursor; retry manager; status store; events; conflict manager (client side); schema migrations; lease-based claiming
-- `@offlinesync/testing`: adapter conformance suite; `memoryServer` (an in-process implementation of protocol v1 used only for tests, clearly separated from production code); `faultyTransport`; crash simulator; multi-device simulator
+- `@offline-sync/protocol`: wire types, error codes, runtime validators
+- `@offline-sync/core`: StorageAdapter/Transport/Platform interfaces; in-memory adapter; UUIDv7; collections + query evaluator; write path; operation manager and lifecycle; shadow/overlay + rebase; push worker; pull worker with CAS cursor; retry manager; status store; events; conflict manager (client side); schema migrations; lease-based claiming
+- `@offline-sync/testing`: adapter conformance suite; `memoryServer` (an in-process implementation of protocol v1 used only for tests, clearly separated from production code); `faultyTransport`; crash simulator; multi-device simulator
 - Property-based tests: random multi-device workloads with faults → invariants hold, devices converge
 
 Exit: invariants I1–I7 ([09](09-testing-strategy.md)) proven by property tests against the in-memory stack; ≥ 90 % line coverage on `core` sync modules; benchmark harness in place.
@@ -46,8 +46,8 @@ Outcome: conformance and SDK end-to-end suites green against the Python server a
 
 ## Phase 4 — Web integration · L
 
-- `@offlinesync/web`: Dexie adapter (passes conformance suite in fake-indexeddb **and** real Chromium/Firefox/WebKit via Playwright), browser platform (online, visibility, pageshow, Web Locks leader election, BroadcastChannel), storage persistence request + `storageWarning`, optional service-worker Background Sync helper
-- `@offlinesync/react`: provider and hooks
+- `@offline-sync/web`: Dexie adapter (passes conformance suite in fake-indexeddb **and** real Chromium/Firefox/WebKit via Playwright), browser platform (online, visibility, pageshow, Web Locks leader election, BroadcastChannel), storage persistence request + `storageWarning`, optional service-worker Background Sync helper
+- `@offline-sync/react`: provider and hooks
 - `examples/react-web`: task manager (Vite, service worker for the app shell, offline indicator, pending count, conflict UI)
 - `examples/nextjs`: integration into an existing Next.js app with its own auth
 - Playwright e2e: offline create/edit/delete, reload with pending ops, multi-tab, two browser contexts editing the same task
@@ -65,8 +65,8 @@ Exit: an operator can diagnose a stuck device and a conflict end-to-end using on
 
 ## Phase 6 — Mobile · L
 
-- `@offlinesync/sqlite`: adapter + `expo-sqlite` driver + `better-sqlite3` driver (Node tests); passes the same conformance suite
-- `@offlinesync/react-native`: AppState/NetInfo platform, randomness
+- `@offline-sync/sqlite`: adapter + `expo-sqlite` driver + `better-sqlite3` driver (Node tests); passes the same conformance suite
+- `@offline-sync/react-native`: AppState/NetInfo platform, randomness
 - `examples/react-native`: Expo task manager
 - Tests: adapter conformance (Node), lifecycle tests (background/foreground, kill during push/pull) on emulator via Maestro or Detox (decide in Phase 6)
 

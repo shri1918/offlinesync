@@ -1,9 +1,9 @@
 // Child process for crash.test.ts: writes and syncs against a SQLite file until it is killed.
 // Prints "C <id>" after a create resolved and "U <id> <v>" after an update resolved (both committed
 // locally by then). With FINAL=1 it syncs until nothing is pending and prints the local state.
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { sqliteAdapter } from '@offlinesync/sqlite';
-import { nodeSqliteDriver } from '@offlinesync/sqlite/node';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { sqliteAdapter } from '@offline-sync/sqlite';
+import { nodeSqliteDriver } from '@offline-sync/sqlite/node';
 
 const { DB, URL: url, FINAL, SEED } = process.env;
 const schema = defineSchema({ version: 1, entities: { items: entity({ indexes: ['v'] }) } });

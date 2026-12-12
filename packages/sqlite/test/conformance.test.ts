@@ -2,10 +2,10 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildLayout, createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { expoSqliteDriver, opSqliteDriver, sqliteAdapter } from '@offlinesync/sqlite';
-import { nodeSqliteDriver } from '@offlinesync/sqlite/node';
-import { MemoryServer, storageAdapterConformance, testPlatform } from '@offlinesync/testing';
+import { buildLayout, createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { expoSqliteDriver, opSqliteDriver, sqliteAdapter } from '@offline-sync/sqlite';
+import { nodeSqliteDriver } from '@offline-sync/sqlite/node';
+import { MemoryServer, storageAdapterConformance, testPlatform } from '@offline-sync/testing';
 import { fakeExpoSqlite, fakeOpSqliteOpen } from './fakes.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'offlinesync-sqlite-'));

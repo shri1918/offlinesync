@@ -8,7 +8,7 @@ The core must be storage-agnostic, but IndexedDB transactions auto-commit as soo
 
 ## Decision
 
-`StorageAdapter.transaction(mode, stores, fn)` runs `fn` with a `StorageTx`; `fn` may only await `StorageTx` methods. The returned promise resolves only after durable commit. The core performs all network I/O and user callbacks outside transactions, and re-validates state (compare-and-set) when a transaction depends on the result of a network call. The `@offlinesync/testing` conformance suite verifies atomicity, rollback on throw, isolation and durability semantics for every adapter, including in real browsers.
+`StorageAdapter.transaction(mode, stores, fn)` runs `fn` with a `StorageTx`; `fn` may only await `StorageTx` methods. The returned promise resolves only after durable commit. The core performs all network I/O and user callbacks outside transactions, and re-validates state (compare-and-set) when a transaction depends on the result of a network call. The `@offline-sync/testing` conformance suite verifies atomicity, rollback on throw, isolation and durability semantics for every adapter, including in real browsers.
 
 ## Consequences
 

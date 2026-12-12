@@ -1,4 +1,4 @@
-import type { StorageAdapter, StorageTx } from '@offlinesync/core';
+import type { StorageAdapter, StorageTx } from '@offline-sync/core';
 
 /** Thrown when a simulated process death happens. Everything not yet committed is lost. */
 export class SimulatedCrash extends Error {

@@ -4,7 +4,7 @@ FROM node:22-alpine AS build
 WORKDIR /repo
 RUN corepack enable
 COPY . .
-RUN pnpm install --frozen-lockfile --filter @offlinesync/dashboard... \
+RUN pnpm install --frozen-lockfile --filter @offline-sync/dashboard... \
  && NEXT_TELEMETRY_DISABLED=1 pnpm --dir dashboard build
 
 FROM node:22-alpine

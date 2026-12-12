@@ -1,4 +1,4 @@
-import type { ConflictKind, ErrorInfo, JsonObject } from '@offlinesync/protocol';
+import type { ConflictKind, ErrorInfo, JsonObject } from '@offline-sync/protocol';
 
 /** Last known server state of a record. For tombstones with local edits, `data` keeps the last known data. */
 export interface Shadow {

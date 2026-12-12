@@ -1,5 +1,5 @@
-import { createMemoryDatabase, memoryAdapter } from '@offlinesync/core';
-import { crashingAdapter, storageAdapterConformance } from '@offlinesync/testing';
+import { createMemoryDatabase, memoryAdapter } from '@offline-sync/core';
+import { crashingAdapter, storageAdapterConformance } from '@offline-sync/testing';
 import { describe, it } from 'vitest';
 
 storageAdapterConformance(

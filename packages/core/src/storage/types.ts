@@ -46,7 +46,7 @@ export interface StorageCapabilities {
 }
 
 /**
- * Persistence used by the sync core. Contract (verified by the conformance suite in @offlinesync/testing):
+ * Persistence used by the sync core. Contract (verified by the conformance suite in @offline-sync/testing):
  *
  * 1. `fn` may only await `tx` methods (IndexedDB commits as soon as no request is pending).
  * 2. If `fn` throws or rejects, nothing it wrote is visible to anyone.

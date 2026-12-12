@@ -11,8 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import type { Doc } from '@offlinesync/core';
-import { OfflineSyncProvider, useOfflineSync, useSyncStatus } from '@offlinesync/react';
+import type { Doc } from '@offline-sync/core';
+import { OfflineSyncProvider, useOfflineSync, useSyncStatus } from '@offline-sync/react';
 import { registerBackgroundSync } from './background';
 import { SCOPE, USER, sync, useConflicts, useOfflineMutation, useOfflineQuery, type Task } from './sync';
 

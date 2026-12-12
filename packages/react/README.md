@@ -1,4 +1,4 @@
-# @offlinesync/react
+# @offline-sync/react
 
 Optional React bindings for [OfflineSync](../../README.md): a provider and hooks for live local queries, mutations, sync status, conflicts and failed operations. Renders no UI. Peer dependency: `react` 18+.
 

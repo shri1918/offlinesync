@@ -428,3 +428,43 @@ def test_gc_raises_horizon_and_stale_cursors_get_410(client: TestClient) -> None
     assert a.pull_raw("ws:1", fresh_cursor).status_code == 200
     changes, _ = a.pull_all("ws:1")
     assert [c["recordId"] for c in changes] == ["t2"]
+
+
+def test_pathologically_nested_json_is_a_permanent_400_not_a_server_error(client: TestClient) -> None:
+    dev = Sync(client, "alice")
+    depth = 200_000  # well under the body limit, far beyond the parser's recursion limit
+    body = '{"clientSchemaVersion":1,"operations":[{"data":' + "[" * depth + "]" * depth + "}]}"
+    r = client.post("/sync/push", content=body, headers={**dev.headers(), "Content-Type": "application/json"})
+    assert r.status_code == 400, r.text
+    assert r.json()["error"] == {
+        "code": "MALFORMED_REQUEST",
+        "message": "JSON is nested too deeply",
+        "retryable": False,
+    }
+
+    import base64
+
+    deep = base64.urlsafe_b64encode(("[" * 3000 + "]" * 3000).encode()).decode().rstrip("=")
+    r = client.get("/sync/pull", params={"scope": "ws:1", "cursor": deep}, headers=dev.headers())
+    assert r.status_code == 400 and r.json()["error"]["code"] == "INVALID_CURSOR", r.text
+    assert client.get("/healthz").status_code == 200
+
+
+def test_database_errors_never_carry_record_data_into_logs(engine: Any) -> None:
+    from sqlalchemy.exc import DBAPIError
+
+    from offlinesync_server.db import make_engine
+
+    eng = make_engine(engine.url.render_as_string(hide_password=False))
+    secret = "credit-card-4111111111111111"
+    try:
+        with eng.connect() as conn:
+            # Division by zero: PostgreSQL's own message does not repeat the value, so anything left in
+            # the exception text would come from SQLAlchemy listing the statement's parameters.
+            conn.execute(text("SELECT CAST(:v AS text), 1 / 0"), {"v": secret})
+    except DBAPIError as exc:
+        assert secret not in str(exc)
+    else:
+        raise AssertionError("expected a database error")
+    finally:
+        eng.dispose()

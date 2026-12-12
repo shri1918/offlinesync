@@ -1,8 +1,8 @@
 import { IDBFactory, IDBKeyRange } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { buildLayout, createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { MemoryServer, storageAdapterConformance, testPlatform } from '@offlinesync/testing';
-import { indexedDBAdapter } from '@offlinesync/web';
+import { buildLayout, createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { MemoryServer, storageAdapterConformance, testPlatform } from '@offline-sync/testing';
+import { indexedDBAdapter } from '@offline-sync/web';
 
 let n = 0;
 storageAdapterConformance(

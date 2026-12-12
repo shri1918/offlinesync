@@ -1,8 +1,28 @@
 {
-  "name": "@offlinesync/sqlite",
-  "version": "0.0.0",
-  "description": "SQLite storage adapter for OfflineSync (React Native via expo-sqlite or op-sqlite, Node via node:sqlite).",
+  "name": "@offline-sync/sqlite",
+  "version": "0.1.0",
+  "description": "SQLite storage for OfflineSync: expo-sqlite, op-sqlite and node:sqlite drivers.",
+  "keywords": [
+    "offline-first",
+    "sync",
+    "offline",
+    "local-first",
+    "sqlite",
+    "react-native",
+    "expo-sqlite",
+    "op-sqlite"
+  ],
   "license": "MIT",
+  "author": "OfflineSync contributors",
+  "homepage": "https://github.com/shri1918/offlinesync/tree/main/packages/sqlite#readme",
+  "bugs": {
+    "url": "https://github.com/shri1918/offlinesync/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shri1918/offlinesync.git",
+    "directory": "packages/sqlite"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -19,14 +39,19 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "directory": "packages/sqlite"
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
-    "@offlinesync/core": "workspace:*"
+    "@offline-sync/core": "workspace:*"
   }
 }

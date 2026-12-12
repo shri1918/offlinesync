@@ -1,4 +1,4 @@
-import type { JsonObject } from '@offlinesync/protocol';
+import type { JsonObject } from '@offline-sync/protocol';
 
 /** Minimal copy of the Standard Schema v1 interface (https://standardschema.dev), so any compliant
  *  validator (Zod, Valibot, ArkType, …) can be used without OfflineSync depending on it. */

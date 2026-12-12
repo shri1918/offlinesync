@@ -9,8 +9,8 @@
  *
  * Every run uses fresh ids, so it can be repeated against the same server.
  */
-import type { PullResponse, PushResponse, PushResult } from '@offlinesync/protocol';
-import { validatePullResponse, validatePushResponse, validateStatusResponse } from '@offlinesync/protocol';
+import type { PullResponse, PushResponse, PushResult } from '@offline-sync/protocol';
+import { validatePullResponse, validatePushResponse, validateStatusResponse } from '@offline-sync/protocol';
 
 export interface ConformanceTarget {
   name: string;

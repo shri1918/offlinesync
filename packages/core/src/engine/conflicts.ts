@@ -1,5 +1,5 @@
-import type { JsonObject } from '@offlinesync/protocol';
-import { recordDataProblem } from '@offlinesync/protocol';
+import type { JsonObject } from '@offline-sync/protocol';
+import { recordDataProblem } from '@offline-sync/protocol';
 import { InvalidStateError, ValidationError } from '../errors.js';
 import type { ConflictView } from '../events.js';
 import { INDEX } from '../layout.js';

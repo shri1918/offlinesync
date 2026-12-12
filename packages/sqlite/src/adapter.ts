@@ -17,8 +17,8 @@ import type {
   StoreDef,
   StoreName,
   StoreRows,
-} from '@offlinesync/core';
-import { StorageError, isValidKey } from '@offlinesync/core';
+} from '@offline-sync/core';
+import { StorageError, isValidKey } from '@offline-sync/core';
 import type { SqlValue, SqliteDriver } from './driver.js';
 import { encodeKey, prefixBounds } from './keys.js';
 

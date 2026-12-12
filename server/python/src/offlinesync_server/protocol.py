@@ -207,7 +207,7 @@ def decode_cursor(cursor: str) -> int:
         if parsed.get("v") != 1 or not isinstance(s, str) or not re.fullmatch(r"0|[1-9][0-9]{0,18}", s):
             raise ValueError("bad cursor")
         return int(s)
-    except (ValueError, KeyError, TypeError) as exc:
+    except (ValueError, KeyError, TypeError, RecursionError) as exc:
         raise ProtocolError(400, "INVALID_CURSOR", "Malformed cursor") from exc
 
 

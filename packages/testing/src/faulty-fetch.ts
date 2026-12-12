@@ -1,4 +1,4 @@
-import type { FetchLike } from '@offlinesync/core';
+import type { FetchLike } from '@offline-sync/core';
 
 export type Fault =
   /** The request never reaches the server. */

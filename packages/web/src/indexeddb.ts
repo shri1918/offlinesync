@@ -18,8 +18,8 @@ import type {
   StoreDef,
   StoreName,
   StoreRows,
-} from '@offlinesync/core';
-import { StorageError } from '@offlinesync/core';
+} from '@offline-sync/core';
+import { StorageError } from '@offline-sync/core';
 
 export interface IndexedDBAdapterOptions {
   /** Database name; use one per app (and per user if several users share a browser profile). */

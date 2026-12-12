@@ -1,9 +1,9 @@
-# @offlinesync/core
+# @offline-sync/core
 
-The OfflineSync sync engine: local collections and queries, a durable operation queue, push/pull synchronization with idempotent operations and gap-free cursors, field-level conflict detection with an app-facing resolution API, retry with backoff, schema migrations and multi-tab coordination. Zero runtime dependencies besides `@offlinesync/protocol`; storage and platform integration are pluggable.
+The OfflineSync sync engine: local collections and queries, a durable operation queue, push/pull synchronization with idempotent operations and gap-free cursors, field-level conflict detection with an app-facing resolution API, retry with backoff, schema migrations and multi-tab coordination. Zero runtime dependencies besides `@offline-sync/protocol`; storage and platform integration are pluggable.
 
 ```ts
-import { createOfflineSync, defineSchema, entity, httpTransport, memoryAdapter } from '@offlinesync/core';
+import { createOfflineSync, defineSchema, entity, httpTransport, memoryAdapter } from '@offline-sync/core';
 
 interface Task {
   title: string;
@@ -12,7 +12,7 @@ interface Task {
 
 const sync = createOfflineSync({
   schema: defineSchema({ version: 1, entities: { tasks: entity<Task>({ indexes: ['status'] }) } }),
-  storage: memoryAdapter(), // IndexedDB: @offlinesync/web, SQLite: @offlinesync/sqlite (upcoming)
+  storage: memoryAdapter(), // IndexedDB: @offline-sync/web, SQLite: @offline-sync/sqlite (upcoming)
   transport: httpTransport({ url: 'https://api.example.com/sync', project: 'my-app', getAuthToken }),
   scopes: ['workspace:42'],
 });

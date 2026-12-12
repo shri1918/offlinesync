@@ -1,8 +1,27 @@
 {
-  "name": "@offlinesync/react-native",
-  "version": "0.0.0",
-  "description": "React Native integration for OfflineSync: app lifecycle, connectivity and background sync. Use with @offlinesync/sqlite and @offlinesync/react.",
+  "name": "@offline-sync/react-native",
+  "version": "0.1.0",
+  "description": "React Native integration for OfflineSync: app lifecycle, connectivity and background sync.",
+  "keywords": [
+    "offline-first",
+    "sync",
+    "offline",
+    "local-first",
+    "react-native",
+    "expo",
+    "mobile"
+  ],
   "license": "MIT",
+  "author": "OfflineSync contributors",
+  "homepage": "https://github.com/shri1918/offlinesync/tree/main/packages/react-native#readme",
+  "bugs": {
+    "url": "https://github.com/shri1918/offlinesync/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shri1918/offlinesync.git",
+    "directory": "packages/react-native"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -15,14 +34,19 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "directory": "packages/react-native"
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "dependencies": {
-    "@offlinesync/core": "workspace:*"
+    "@offline-sync/core": "workspace:*"
   }
 }

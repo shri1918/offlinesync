@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
@@ -27,28 +27,69 @@ log = logging.getLogger("offlinesync.app")
 
 
 class RateLimiter:
-    """Token bucket per key, in process memory. With several server replicas, each enforces its own
-    budget; put a shared limiter in the reverse proxy if a global limit is required."""
+    """Token buckets in process memory. With several server replicas, each enforces its own budget; put a
+    shared limiter in the reverse proxy if a global limit is required.
 
-    def __init__(self) -> None:
+    Memory stays bounded: a bucket that has been idle long enough to refill completely is equivalent to no
+    bucket, so idle buckets are swept when the table grows past `max_keys`."""
+
+    # A user's devices share a budget of this many devices' worth, so rotating device ids does not
+    # multiply a user's request rate (or grow the table without limit).
+    PRINCIPAL_FACTOR = 4
+
+    def __init__(self, max_keys: int = 50_000, clock: Callable[[], float] = time.monotonic) -> None:
         self._buckets: dict[tuple[str, ...], tuple[float, float]] = {}
         self._lock = threading.Lock()
+        self._max_keys = max_keys
+        self._clock = clock
 
     def take(self, key: tuple[str, ...], rate: float, burst: int) -> float:
-        """Returns 0 if allowed, else seconds to wait."""
+        """Takes one token from the bucket `key`. Returns 0 if allowed, else seconds to wait."""
         if rate <= 0:
             return 0.0
-        now = time.monotonic()
         with self._lock:
-            tokens, last = self._buckets.get(key, (float(burst), now))
-            tokens = min(float(burst), tokens + (now - last) * rate)
-            if tokens >= 1:
-                self._buckets[key] = (tokens - 1, now)
-                return 0.0
-            self._buckets[key] = (tokens, now)
-            if len(self._buckets) > 100_000:  # bound memory
-                self._buckets.clear()
-            return (1 - tokens) / rate
+            return self._take(key, rate, burst, self._clock())
+
+    def take_request(self, project: str, principal: str, device: str, rate: float, burst: int) -> float:
+        """One request: needs a token from the device's bucket and from the principal's (shared) bucket."""
+        if rate <= 0:
+            return 0.0
+        f = self.PRINCIPAL_FACTOR
+        with self._lock:
+            now = self._clock()
+            user_key = ("user", project, principal)
+            dev_key = ("device", project, principal, device)
+            # Check both before consuming either, so a refused request costs nothing.
+            wait = max(self._peek(user_key, rate * f, burst * f, now), self._peek(dev_key, rate, burst, now))
+            if wait > 0:
+                return wait
+            self._take(user_key, rate * f, burst * f, now)
+            return self._take(dev_key, rate, burst, now)
+
+    def __len__(self) -> int:
+        return len(self._buckets)
+
+    def _peek(self, key: tuple[str, ...], rate: float, burst: int, now: float) -> float:
+        tokens, last = self._buckets.get(key, (float(burst), now))
+        tokens = min(float(burst), tokens + (now - last) * rate)
+        return 0.0 if tokens >= 1 else (1 - tokens) / rate
+
+    def _take(self, key: tuple[str, ...], rate: float, burst: int, now: float) -> float:
+        tokens, last = self._buckets.get(key, (float(burst), now))
+        tokens = min(float(burst), tokens + (now - last) * rate)
+        if key not in self._buckets and len(self._buckets) >= self._max_keys:
+            self._sweep(now, refill_s=burst / rate)
+        if tokens >= 1:
+            self._buckets[key] = (tokens - 1, now)
+            return 0.0
+        self._buckets[key] = (tokens, now)
+        return (1 - tokens) / rate
+
+    def _sweep(self, now: float, refill_s: float) -> None:
+        """Drops buckets idle long enough to be full again (re-creating them later gives the same result)."""
+        idle = max(refill_s, 1.0)
+        for k in [k for k, (_, last) in self._buckets.items() if now - last >= idle]:
+            del self._buckets[k]
 
 
 @dataclass
@@ -167,7 +208,9 @@ def create_app(settings: Settings, config: AppConfig, engine: Engine | None = No
         except AuthError as exc:
             raise ProtocolError(401, exc.code, exc.message) from exc
         lim = rt.config.limits
-        wait = limiter.take((rt.config.id, principal.subject, device_id), lim.rate_per_second, lim.rate_burst)
+        wait = limiter.take_request(
+            rt.config.id, principal.subject, device_id, lim.rate_per_second, lim.rate_burst
+        )
         if wait > 0:
             raise ProtocolError(
                 429,
@@ -189,12 +232,14 @@ def create_app(settings: Settings, config: AppConfig, engine: Engine | None = No
         declared = request.headers.get("content-length")
         if declared is not None and declared.isdigit() and int(declared) > limit:
             raise ProtocolError(413, "PAYLOAD_TOO_LARGE", f"Body exceeds {limit} bytes")
-        body = b""
+        # bytearray: appending is amortized O(1); `bytes +=` would copy the whole body for every chunk,
+        # which a client sending many tiny chunks could use to burn CPU.
+        body = bytearray()
         async for chunk in request.stream():
             body += chunk
             if len(body) > limit:
                 raise ProtocolError(413, "PAYLOAD_TOO_LARGE", f"Body exceeds {limit} bytes")
-        return body
+        return bytes(body)
 
     @app.post("/sync/push")
     async def push_endpoint(request: Request) -> JSONResponse:

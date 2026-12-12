@@ -5,7 +5,7 @@
 //   number   "1" + 16 hex digits of the IEEE-754 bits, transformed so unsigned order = numeric order
 //   string   "2" + 4 hex digits per UTF-16 code unit + "!"   ("!" sorts below every digit: "a" < "ab")
 //   array    "3" + encoded elements + "0"                      ("0" sorts below every element tag: [a] < [a, b])
-import type { Key } from '@offlinesync/core';
+import type { Key } from '@offline-sync/core';
 
 const buf = new DataView(new ArrayBuffer(8));
 const hex8 = (n: number) => n.toString(16).padStart(8, '0');

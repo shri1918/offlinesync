@@ -5,8 +5,8 @@ import type {
   PushRequest,
   PushResponse,
   StatusResponse,
-} from '@offlinesync/protocol';
-import { RETRYABLE_HTTP_STATUSES } from '@offlinesync/protocol';
+} from '@offline-sync/protocol';
+import { RETRYABLE_HTTP_STATUSES } from '@offline-sync/protocol';
 import { OfflineSyncError } from '../errors.js';
 
 export interface TransportContext {

@@ -1,4 +1,4 @@
-import type { ErrorInfo, PushOperation, PushResult } from '@offlinesync/protocol';
+import type { ErrorInfo, PushOperation, PushResult } from '@offline-sync/protocol';
 import { INDEX } from '../layout.js';
 import { backoffDelay } from '../retry.js';
 import type { ConflictRow, OperationRow, Shadow } from '../storage/rows.js';

@@ -5,12 +5,12 @@
 ```mermaid
 flowchart LR
   subgraph Device["Device (browser tab / mobile app)"]
-    APP[Developer's app UI] --> HOOKS["@offlinesync/react (optional)"]
-    HOOKS --> CORE["@offlinesync/core<br/>collections · op queue · sync engine"]
+    APP[Developer's app UI] --> HOOKS["@offline-sync/react (optional)"]
+    HOOKS --> CORE["@offline-sync/core<br/>collections · op queue · sync engine"]
     APP --> CORE
     CORE --> SA{{StorageAdapter}}
-    SA --> IDB["@offlinesync/web<br/>IndexedDB"]
-    SA --> SQL["@offlinesync/sqlite<br/>SQLite"]
+    SA --> IDB["@offline-sync/web<br/>IndexedDB"]
+    SA --> SQL["@offline-sync/sqlite<br/>SQLite"]
     CORE --> TR{{Transport}}
   end
   TR -- "HTTPS · OfflineSync protocol v1" --> SRV
@@ -49,7 +49,7 @@ The **protocol** ([05](05-sync-protocol.md)) is the contract between SDK and ser
 | **Overlay / local view** | Shadow with all unacknowledged ops for that record replayed in order. This is what the app reads.                                                                                                                                                |
 | **Tombstone**            | A deleted record kept with `deleted = true` so that deletes replicate.                                                                                                                                                                           |
 
-## 3. Client architecture (`@offlinesync/core`)
+## 3. Client architecture (`@offline-sync/core`)
 
 ```mermaid
 flowchart TB

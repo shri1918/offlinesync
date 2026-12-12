@@ -2,10 +2,10 @@ import NetInfo from '@react-native-community/netinfo';
 import * as Crypto from 'expo-crypto';
 import * as SQLite from 'expo-sqlite';
 import { AppState } from 'react-native';
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { createOfflineSyncHooks } from '@offlinesync/react';
-import { reactNativePlatform } from '@offlinesync/react-native';
-import { expoSqliteDriver, sqliteAdapter } from '@offlinesync/sqlite';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { createOfflineSyncHooks } from '@offline-sync/react';
+import { reactNativePlatform } from '@offline-sync/react-native';
+import { expoSqliteDriver, sqliteAdapter } from '@offline-sync/sqlite';
 
 export interface Task {
   title: string;

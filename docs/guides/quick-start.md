@@ -4,7 +4,7 @@ Run a sync server on your machine, open the example task manager in two browsers
 
 You need Node 22.12+, pnpm 10 (`corepack enable`), Docker with Compose, and git.
 
-> Nothing is published to npm yet. Until it is, use the packages from this repository: build them with `pnpm build` and depend on them from your app with `pnpm add ../offlinesync/packages/core` (and `web`, `react`) or a workspace.
+> The packages are published to npm as `@offline-sync/*` from version 0.1.0 (the `@offlinesync` scope is an unrelated project). To use an unreleased change, build this repository (`pnpm build`) and depend on the packages from your app with `pnpm add ../offlinesync/packages/core` (and `web`, `react`).
 
 ## 1. Start the server
 
@@ -56,16 +56,16 @@ Alice sees a **Conflicting edits** panel for the title only — the done flag me
 Install (from npm once published; from this repository until then):
 
 ```sh
-pnpm add @offlinesync/core @offlinesync/web @offlinesync/react
+pnpm add @offline-sync/core @offline-sync/web @offline-sync/react
 ```
 
 Describe your local data and create one client per signed-in user:
 
 ```ts
 // sync.ts
-import { createOfflineSync, defineSchema, entity, httpTransport } from '@offlinesync/core';
-import { createOfflineSyncHooks } from '@offlinesync/react';
-import { browserPlatform, indexedDBAdapter } from '@offlinesync/web';
+import { createOfflineSync, defineSchema, entity, httpTransport } from '@offline-sync/core';
+import { createOfflineSyncHooks } from '@offline-sync/react';
+import { browserPlatform, indexedDBAdapter } from '@offline-sync/web';
 
 export interface Task {
   title: string;
@@ -93,7 +93,7 @@ export const { useOfflineQuery, useOfflineMutation } = createOfflineSyncHooks<ty
 Wrap the part of your app that uses it:
 
 ```tsx
-import { OfflineSyncProvider, useSyncStatus } from '@offlinesync/react';
+import { OfflineSyncProvider, useSyncStatus } from '@offline-sync/react';
 
 function App({ user }: { user: { id: string } }) {
   const client = useMemo(

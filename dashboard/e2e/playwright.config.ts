@@ -19,7 +19,8 @@ const deviceFor: Record<string, string> = {
 export const PASSWORD = 'e2e-dashboard-password-123';
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: '.',
+  outputDir: '../test-results',
   timeout: 60_000,
   expect: { timeout: 15_000 },
   workers: 1,
@@ -34,6 +35,7 @@ export default defineConfig({
     },
   })),
   webServer: {
+    cwd: '..', // the dashboard app (relative to this config file)
     command: 'pnpm exec next build && pnpm exec next start --hostname 127.0.0.1 --port 3100',
     url: 'http://127.0.0.1:3100/login',
     reuseExistingServer: false,

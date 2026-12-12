@@ -45,7 +45,7 @@ Proposed: last 2 major versions of Chrome, Edge, Firefox, Safari (desktop + iOS)
 
 ### Q8. Package scope and naming
 
-Proposed npm scope `@offlinesync/*`, Python package `offlinesync-server`, Docker images `ghcr.io/<org>/offlinesync-server` and `…-dashboard`. The npm scope and GitHub org need to be checked/registered — who owns them?
+Proposed npm scope `@offline-sync/*`, Python package `offlinesync-server`, Docker images `ghcr.io/<org>/offlinesync-server` and `…-dashboard`. The npm scope and GitHub org need to be checked/registered — who owns them?
 
 ### Q9. Version control
 

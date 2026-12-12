@@ -84,7 +84,7 @@ max_push_operations = 500
 max_body_bytes = 1048576
 max_record_bytes = 262144
 max_pull_limit = 1000
-rate_per_second = 20                 # per user + device; 0 disables
+rate_per_second = 20                 # per device; a user's devices together get 4× this; 0 disables
 rate_burst = 60
 ```
 

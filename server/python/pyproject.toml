@@ -1,19 +1,42 @@
 [project]
 name = "offlinesync-server"
-version = "0.0.0"
+version = "0.1.0"
 description = "Self-hosted reference server for the OfflineSync sync protocol (FastAPI + PostgreSQL)."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "OfflineSync contributors" }]
 requires-python = ">=3.12"
-dependencies = [
-  "fastapi==0.167.0",
-  "uvicorn==0.56.0",
-  "sqlalchemy==2.1.10",
-  "psycopg[binary]==3.3.10",
-  "alembic==1.20.1",
-  "pyjwt[crypto]==2.15.1",
-  "jsonschema==4.26.0",
+keywords = ["offline-first", "sync", "local-first", "fastapi", "postgresql"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Framework :: FastAPI",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Database",
+  "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+  "Typing :: Typed",
 ]
+# Compatible ranges for installation next to other packages; uv.lock pins the exact versions that CI and
+# the Docker image use.
+dependencies = [
+  "fastapi>=0.167.0,<1",
+  "uvicorn>=0.56.0,<1",
+  "sqlalchemy>=2.1.10,<2.2",
+  "psycopg[binary]>=3.3.10,<4",
+  "alembic>=1.20.1,<2",
+  "pyjwt[crypto]>=2.15.1,<3",
+  "jsonschema>=4.26.0,<5",
+]
+
+[project.urls]
+Homepage = "https://github.com/shri1918/offlinesync"
+Documentation = "https://github.com/shri1918/offlinesync/blob/main/docs/guides/server.md"
+Issues = "https://github.com/shri1918/offlinesync/issues"
+Changelog = "https://github.com/shri1918/offlinesync/blob/main/CHANGELOG.md"
 
 [project.scripts]
 offlinesync-server = "offlinesync_server.cli:main"

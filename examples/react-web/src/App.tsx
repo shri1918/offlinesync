@@ -1,12 +1,12 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
-import type { ConflictView, Doc } from '@offlinesync/core';
+import type { ConflictView, Doc } from '@offline-sync/core';
 import {
   OfflineSyncProvider,
   useOfflineSync,
   useOperations,
   useSyncEvent,
   useSyncStatus,
-} from '@offlinesync/react';
+} from '@offline-sync/react';
 import {
   createClient,
   SCOPE,

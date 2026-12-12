@@ -1,8 +1,8 @@
 'use client';
 
 import { startTransition, useMemo, useOptimistic, useState, type FormEvent } from 'react';
-import type { ConflictView, Doc } from '@offlinesync/core';
-import { OfflineSyncProvider, useOfflineSync, useSyncStatus } from '@offlinesync/react';
+import type { ConflictView, Doc } from '@offline-sync/core';
+import { OfflineSyncProvider, useOfflineSync, useSyncStatus } from '@offline-sync/react';
 import {
   createInventoryClient,
   useConflicts,

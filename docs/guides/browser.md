@@ -1,9 +1,9 @@
 # Browser: IndexedDB, persistence, tabs and offline start
 
-`@offlinesync/web` contains the browser storage adapter and the browser platform. It has no dependencies.
+`@offline-sync/web` contains the browser storage adapter and the browser platform. It has no dependencies.
 
 ```ts
-import { browserPlatform, indexedDBAdapter } from '@offlinesync/web';
+import { browserPlatform, indexedDBAdapter } from '@offline-sync/web';
 
 createOfflineSync({
   schema,

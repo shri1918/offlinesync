@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { BroadcastPort, Platform } from '@offlinesync/core';
-import { createMemoryDatabase, createOfflineSync, httpTransport, memoryAdapter } from '@offlinesync/core';
-import { MemoryServer, manualClock, testPlatform } from '@offlinesync/testing';
+import type { BroadcastPort, Platform } from '@offline-sync/core';
+import { createMemoryDatabase, createOfflineSync, httpTransport, memoryAdapter } from '@offline-sync/core';
+import { MemoryServer, manualClock, testPlatform } from '@offline-sync/testing';
 import type { TestSchema } from '../helpers.js';
 import { makeDevice, schema } from '../helpers.js';
 

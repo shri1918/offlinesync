@@ -1,8 +1,25 @@
 {
-  "name": "@offlinesync/protocol",
-  "version": "0.0.0",
-  "description": "Wire types, error codes and validators for the OfflineSync sync protocol v1.",
+  "name": "@offline-sync/protocol",
+  "version": "0.1.0",
+  "description": "The OfflineSync sync protocol: request/response types, error codes and validators, shared by clients and servers.",
+  "keywords": [
+    "offline-first",
+    "sync",
+    "offline",
+    "local-first",
+    "protocol"
+  ],
   "license": "MIT",
+  "author": "OfflineSync contributors",
+  "homepage": "https://github.com/shri1918/offlinesync/tree/main/packages/protocol#readme",
+  "bugs": {
+    "url": "https://github.com/shri1918/offlinesync/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shri1918/offlinesync.git",
+    "directory": "packages/protocol"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -15,11 +32,16 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "!dist/.tsbuildinfo",
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
-  "repository": {
-    "type": "git",
-    "directory": "packages/protocol"
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
