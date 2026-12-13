@@ -76,7 +76,7 @@ export function UseCasesSection() {
       {/* Top asymmetric editorial showcase */}
       <div className="grid items-stretch gap-8 lg:grid-cols-12">
         {/* Left: Interactive list of the 5 environments */}
-        <div className="space-y-2 lg:col-span-5">
+        <div className="min-w-0 space-y-2 lg:col-span-5">
           {useCases.map((item) => {
             const isSelected = item.id === active.id;
             return (
@@ -113,7 +113,7 @@ export function UseCasesSection() {
           initial={{ opacity: 0.75, scale: 0.99 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.35 }}
-          className="flex flex-col justify-between overflow-hidden rounded-xl border border-[#203750] bg-[#0B1728] lg:col-span-7"
+          className="flex min-w-0 flex-col justify-between overflow-hidden rounded-xl border border-[#203750] bg-[#0B1728] lg:col-span-7"
         >
           <div className="border-b border-[#203750] bg-[#07111F] px-5 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">

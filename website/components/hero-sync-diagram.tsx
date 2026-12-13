@@ -165,7 +165,7 @@ export function HeroSyncDiagram() {
       {/* Main Architecture Topology */}
       <div className="relative z-10 mt-6 grid items-center gap-5 lg:grid-cols-12">
         {/* Left: Application Devices + Local Databases */}
-        <div className="space-y-4 lg:col-span-5">
+        <div className="min-w-0 space-y-4 lg:col-span-5">
           {/* Laptop Client + IndexedDB */}
           <motion.div
             layout
@@ -240,8 +240,49 @@ export function HeroSyncDiagram() {
         </div>
 
         {/* Center: Network Conduits & Packet Stream */}
-        <div className="flex flex-col items-center justify-center lg:col-span-3">
-          <svg viewBox="0 0 220 150" className="h-36 w-full max-w-[220px]" aria-hidden="true">
+        <div className="flex min-w-0 flex-col items-center justify-center lg:col-span-3">
+          {/* Vertical mobile/tablet conduit */}
+          <div className="flex w-full flex-col items-center py-1 lg:hidden" aria-hidden="true">
+            <svg viewBox="0 0 180 64" className="h-14 w-44">
+              <line
+                x1="90"
+                y1="4"
+                x2="90"
+                y2="60"
+                stroke={online ? '#35BFFF' : '#475569'}
+                strokeWidth="2"
+                className={online ? 'animate-dash-flow' : ''}
+              />
+              <rect
+                x="30"
+                y="20"
+                width="120"
+                height="24"
+                rx="6"
+                fill="#07111F"
+                stroke={online ? '#36E0C0' : '#F59E0B'}
+                strokeWidth="1.3"
+              />
+              <text
+                x="90"
+                y="35"
+                textAnchor="middle"
+                fontSize="9"
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="700"
+                fill={online ? '#36E0C0' : '#FBBF24'}
+              >
+                {online ? 'HTTPS SYNC LINK' : 'LINK OFFLINE'}
+              </text>
+              {online && (
+                <circle r="3.5" fill="#36E0C0">
+                  <animateMotion dur="1.4s" repeatCount="indefinite" path="M 90 4 L 90 60" />
+                </circle>
+              )}
+            </svg>
+          </div>
+
+          <svg viewBox="0 0 220 150" className="hidden h-36 w-full max-w-[220px] lg:block" aria-hidden="true">
             {/* Upper Laptop -> Server Path */}
             <path
               d="M 10 38 C 75 38, 135 66, 210 66"
@@ -314,7 +355,7 @@ export function HeroSyncDiagram() {
         </div>
 
         {/* Right: Self-Hosted Sync Server + PostgreSQL */}
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <div className="rounded-lg border border-[#36E0C0]/40 bg-[#07111F] p-4">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-md border border-[#36E0C0]/40 bg-[#112238] text-[#36E0C0]">

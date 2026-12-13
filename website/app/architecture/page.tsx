@@ -111,8 +111,8 @@ export default function ArchitecturePage() {
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 rounded-xl border border-[#203750] bg-[#0B1728] p-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
+        <div className="grid items-center gap-8 rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-7">
             <span className="inline-flex rounded border border-[#35BFFF]/40 bg-[#112238] px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-[#35BFFF]">
               System Architecture · Protocol v1
             </span>
@@ -124,7 +124,7 @@ export default function ArchitecturePage() {
               PostgreSQL scope locks, idempotent UUIDv7 operations, and deterministic field-level merges.
             </p>
           </div>
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <img
               src="/images/self-hosted-infra.jpg"
               alt="Self-hosted PostgreSQL and sync server architecture"

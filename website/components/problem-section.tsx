@@ -55,7 +55,7 @@ export function ProblemSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5 }}
-            className="lg:col-span-6"
+            className="min-w-0 lg:col-span-6"
           >
             <span className="inline-flex rounded border border-[#07111F]/20 bg-[#07111F] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#36E0C0]">
               The Problem
@@ -89,7 +89,7 @@ export function ProblemSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, delay: 0.1 }}
-            className="lg:col-span-6"
+            className="min-w-0 lg:col-span-6"
           >
             <div className="overflow-hidden rounded-xl border border-[#203750] bg-[#07111F] p-5 text-[#F4F8FC] shadow-2xl sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#203750] pb-4">
@@ -121,7 +121,7 @@ export function ProblemSection() {
               </div>
 
               {/* Write form */}
-              <form onSubmit={handleSaveRecord} className="mt-4 flex gap-2">
+              <form onSubmit={handleSaveRecord} className="mt-4 flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   value={noteInput}
@@ -140,7 +140,7 @@ export function ProblemSection() {
               {/* Side-by-side outcomes */}
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {/* Online-only app */}
-                <div className="rounded-lg border border-rose-500/30 bg-[#0B1728] p-4">
+                <div className="min-w-0 rounded-lg border border-rose-500/30 bg-[#0B1728] p-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] font-semibold text-rose-300">
                       Traditional Online-Only
@@ -163,7 +163,7 @@ export function ProblemSection() {
                 </div>
 
                 {/* OfflineSync app */}
-                <div className="rounded-lg border border-[#36E0C0]/45 bg-[#112238] p-4">
+                <div className="min-w-0 rounded-lg border border-[#36E0C0]/45 bg-[#112238] p-4">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] font-semibold text-[#36E0C0]">
                       With OfflineSync

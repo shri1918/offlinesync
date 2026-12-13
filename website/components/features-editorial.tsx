@@ -14,7 +14,7 @@ export function FeaturesEditorial() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="flex flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-6 sm:p-8 lg:col-span-7"
+          className="flex min-w-0 flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-7"
         >
           <div>
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#36E0C0]">
@@ -58,7 +58,7 @@ export function FeaturesEditorial() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="flex flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-6 sm:p-8 lg:col-span-5"
+          className="flex min-w-0 flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-5"
         >
           <div>
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#35BFFF]">
@@ -101,7 +101,7 @@ export function FeaturesEditorial() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="rounded-xl border border-[#203750] bg-[#112238] p-6 sm:p-8 lg:col-span-5"
+          className="min-w-0 rounded-xl border border-[#203750] bg-[#112238] p-5 sm:p-8 lg:col-span-5"
         >
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#36E0C0]">
             03 / CONFLICT HANDLING
@@ -139,7 +139,7 @@ export function FeaturesEditorial() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="flex flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-6 sm:p-8 lg:col-span-7"
+          className="flex min-w-0 flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-7"
         >
           <div>
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#35BFFF]">
@@ -178,7 +178,7 @@ export function FeaturesEditorial() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="rounded-xl border border-[#203750] bg-[#0B1728] p-6 sm:p-8 lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-6"
         >
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#36E0C0]">
             05 / EXISTING POSTGRESQL TABLES
@@ -202,7 +202,7 @@ export function FeaturesEditorial() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="rounded-xl border border-[#203750] bg-[#0B1728] p-6 sm:p-8 lg:col-span-6"
+          className="min-w-0 rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-6"
         >
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#35BFFF]">
             06 / INFRASTRUCTURE CONTROL

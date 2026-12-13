@@ -231,7 +231,7 @@ export function DeveloperExperience() {
         <div className="min-w-0 flex flex-col justify-between space-y-6 lg:col-span-7">
           <CodeBlock title={active.usageTitle} language={active.usageLang} code={active.usageCode} />
 
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#203750] bg-[#0B1728] p-5">
+          <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:flex-row sm:items-center">
             <div>
               <p className="font-display text-base font-bold text-[#F4F8FC]">
                 Ready to wire this into your stack?

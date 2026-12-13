@@ -143,9 +143,9 @@ export function InteractiveArchitecture() {
       <div className="relative overflow-hidden rounded-xl border border-[#203750] bg-[#07111F] p-5 sm:p-7">
         <div className="bg-tech-grid pointer-events-none absolute inset-0 opacity-45" aria-hidden="true" />
 
-        <div className="relative z-10 grid items-stretch gap-4 lg:grid-cols-5">
+        <div className="relative z-10 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {/* 1. Application Clients */}
-          <div className="flex flex-col justify-between rounded-lg border border-[#203750] bg-[#0B1728] p-4">
+          <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#203750] bg-[#0B1728] p-4">
             <div>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-bold text-[#35BFFF]">01 / CLIENTS</span>
@@ -164,7 +164,7 @@ export function InteractiveArchitecture() {
           </div>
 
           {/* 2. Local Data / Storage */}
-          <div className="flex flex-col justify-between rounded-lg border border-[#36E0C0]/40 bg-[#0B1728] p-4">
+          <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#36E0C0]/40 bg-[#0B1728] p-4">
             <div>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-bold text-[#36E0C0]">02 / STORAGE</span>
@@ -183,7 +183,7 @@ export function InteractiveArchitecture() {
           </div>
 
           {/* 3. Synchronization Layer */}
-          <div className="flex flex-col justify-between rounded-lg border border-[#35BFFF]/45 bg-[#112238] p-4">
+          <div className="flex min-w-0 flex-col justify-between rounded-lg border border-[#35BFFF]/45 bg-[#112238] p-4">
             <div>
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-bold text-[#35BFFF]">03 / SYNC LAYER</span>
@@ -224,7 +224,7 @@ export function InteractiveArchitecture() {
 
           {/* 4. Self-Hosted Server */}
           <div
-            className={`flex flex-col justify-between rounded-lg border p-4 transition-all ${
+            className={`flex min-w-0 flex-col justify-between rounded-lg border p-4 transition-all ${
               online ? 'border-[#36E0C0]/55 bg-[#0B1728]' : 'border-[#203750] bg-[#0B1728]/70 opacity-70'
             }`}
           >
@@ -253,7 +253,7 @@ export function InteractiveArchitecture() {
 
           {/* 5. Connected Devices */}
           <div
-            className={`flex flex-col justify-between rounded-lg border p-4 transition-all ${
+            className={`flex min-w-0 flex-col justify-between rounded-lg border p-4 transition-all sm:col-span-2 lg:col-span-1 ${
               online ? 'border-[#35BFFF]/45 bg-[#0B1728]' : 'border-[#203750] bg-[#0B1728]/70 opacity-70'
             }`}
           >
@@ -279,11 +279,11 @@ export function InteractiveArchitecture() {
 
         {/* Bottom animated directional conduit bar */}
         <div className="relative z-10 mt-6 rounded-lg border border-[#203750] bg-[#0B1728] p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+          <div className="flex flex-col gap-1.5 font-mono text-[11px] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <span className="text-[#36E0C0]">
               Client ↔ Local DB ↔ Sync Core: <strong>Always Active (0ms)</strong>
             </span>
-            <span className="text-[#9BAFC2]">|</span>
+            <span className="hidden text-[#9BAFC2] sm:inline">|</span>
             <span className={online ? 'text-[#35BFFF]' : 'text-amber-300'}>
               Sync Core ↔ Self-Hosted Server ↔ Connected Devices:{' '}
               <strong>{online ? 'Streaming Push & Pull' : 'Suspended Until Reconnect'}</strong>

@@ -81,7 +81,7 @@ export default function HomePage() {
                 <span>MIT Open Source · Self-Hosted Sync Engine · v0.1.0</span>
               </div>
 
-              <h1 className="font-display mt-6 text-4xl font-bold tracking-tight text-[#F4F8FC] sm:text-6xl lg:text-[64px] lg:leading-[1.06]">
+              <h1 className="font-display mt-6 text-[34px] leading-[1.1] font-bold tracking-tight text-[#F4F8FC] sm:text-5xl lg:text-[64px] lg:leading-[1.06]">
                 Your app works offline.
                 <br />
                 <span className="text-[#36E0C0]">Your data stays yours.</span>
@@ -123,9 +123,12 @@ export default function HomePage() {
         {/* Section 3 — Trust and principles */}
         <section aria-label="Project principles" className="border-t border-[#203750] bg-[#0B1728]">
           <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-            <ul className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-6">
               {trustPrinciples.map((principle, idx) => (
-                <li key={principle} className="flex items-center gap-6">
+                <li
+                  key={principle}
+                  className={`flex items-center gap-6 ${idx === trustPrinciples.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
+                >
                   <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#F4F8FC]">
                     {principle}
                   </span>

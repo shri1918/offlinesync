@@ -138,7 +138,7 @@ export default function DocsPage() {
       <Navbar />
 
       <main className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-[#203750] bg-[#0B1728] p-8">
+        <div className="rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8">
           <span className="inline-flex rounded border border-[#36E0C0]/40 bg-[#112238] px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-[#36E0C0]">
             Developer Documentation
           </span>

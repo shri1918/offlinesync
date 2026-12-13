@@ -35,7 +35,7 @@ export function SelfHostedSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5 }}
-        className="lg:col-span-6"
+        className="min-w-0 lg:col-span-6"
       >
         <div className="overflow-hidden rounded-xl border border-[#203750] bg-[#0B1728] p-4 shadow-2xl">
           <div className="mb-3 flex items-center justify-between border-b border-[#203750] pb-2.5 font-mono text-[11px]">
@@ -47,7 +47,7 @@ export function SelfHostedSection() {
             alt="Conceptual self-hosted infrastructure perimeter containing PostgreSQL and sync server containers"
             className="h-auto w-full rounded-lg border border-[#203750] object-cover"
           />
-          <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-[10.5px]">
+          <div className="mt-3 grid grid-cols-1 gap-2 font-mono text-[10.5px] sm:grid-cols-3">
             <div className="rounded border border-[#203750] bg-[#07111F] px-2.5 py-2 text-center text-[#F4F8FC]">
               FastAPI Server
             </div>
@@ -67,7 +67,7 @@ export function SelfHostedSection() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5, delay: 0.08 }}
-        className="lg:col-span-6"
+        className="min-w-0 lg:col-span-6"
       >
         <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#36E0C0]">
           Open Source & Self-Hosting

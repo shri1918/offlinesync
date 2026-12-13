@@ -55,7 +55,7 @@ export function CodeBlock({ title, language, code }: CodeBlockProps) {
         </div>
       </div>
 
-      <pre className="overflow-x-auto p-4 font-mono text-[12.5px] leading-relaxed text-[#F4F8FC]">
+      <pre className="overflow-x-auto p-3.5 font-mono text-[11.5px] leading-relaxed text-[#F4F8FC] sm:p-4 sm:text-[12.5px]">
         <code>{code}</code>
       </pre>
     </div>
