@@ -10,7 +10,7 @@
   "scripts": {
     "build": "tsc -b packages/protocol/tsconfig.build.json packages/core/tsconfig.build.json packages/testing/tsconfig.build.json packages/sqlite/tsconfig.build.json packages/web/tsconfig.build.json packages/react/tsconfig.build.json packages/react-native/tsconfig.build.json",
     "clean": "node scripts/clean.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/react-web --noEmit && tsc -p examples/nextjs --noEmit && tsc -p dashboard --noEmit && tsc -p dashboard/e2e --noEmit && tsc -p website --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p examples/react-web --noEmit && tsc -p examples/nextjs --noEmit && tsc -p dashboard --noEmit && tsc -p dashboard/e2e --noEmit && tsc -p website --noEmit && tsc -p website/e2e --noEmit",
     "lint": "eslint . && node scripts/check-workflows.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -27,6 +27,7 @@
     "test:e2e:nextjs": "scripts/test-nextjs-example.sh",
     "bench:browser": "BENCH=1 vitest run -c vitest.browser.config.ts --silent=false",
     "test:e2e:dashboard": "scripts/test-dashboard.sh",
+    "test:e2e:website": "pnpm --dir website test:e2e",
     "test:sqlite": "OFFLINESYNC_TEST_STORAGE=sqlite vitest run packages/core"
   },
   "devDependencies": {

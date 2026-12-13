@@ -158,6 +158,20 @@ jobs:
             dashboard/test-results
           retention-days: 7
 
+  website:
+    # Marketing and docs website build + Playwright end-to-end tests.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e:website
+
   docker:
     # Builds the server image and runs the conformance suite against the Compose stack.
     runs-on: ubuntu-latest
