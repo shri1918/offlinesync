@@ -12,7 +12,7 @@ export function FeaturesEditorial() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45 }}
           className="flex min-w-0 flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-7"
         >
@@ -56,7 +56,7 @@ export function FeaturesEditorial() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, delay: 0.08 }}
           className="flex min-w-0 flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-5"
         >
@@ -99,7 +99,7 @@ export function FeaturesEditorial() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45 }}
           className="min-w-0 rounded-xl border border-[#203750] bg-[#112238] p-5 sm:p-8 lg:col-span-5"
         >
@@ -137,7 +137,7 @@ export function FeaturesEditorial() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, delay: 0.08 }}
           className="flex min-w-0 flex-col justify-between rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-7"
         >
@@ -176,7 +176,7 @@ export function FeaturesEditorial() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45 }}
           className="min-w-0 rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-6"
         >
@@ -200,7 +200,7 @@ export function FeaturesEditorial() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.45, delay: 0.08 }}
           className="min-w-0 rounded-xl border border-[#203750] bg-[#0B1728] p-5 sm:p-8 lg:col-span-6"
         >

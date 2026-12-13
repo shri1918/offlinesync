@@ -33,7 +33,7 @@ export function SelfHostedSection() {
       <motion.div
         initial={{ opacity: 0, y: 22 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.5 }}
         className="min-w-0 lg:col-span-6"
       >
@@ -65,7 +65,7 @@ export function SelfHostedSection() {
       <motion.div
         initial={{ opacity: 0, y: 22 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.5, delay: 0.08 }}
         className="min-w-0 lg:col-span-6"
       >

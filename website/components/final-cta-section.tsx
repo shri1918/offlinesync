@@ -65,7 +65,7 @@ export function FinalCtaSection() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
+        viewport={{ once: true, amount: 'some' }}
         transition={{ duration: 0.5 }}
         className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8"
       >

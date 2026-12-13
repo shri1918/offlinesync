@@ -33,27 +33,27 @@ const failurePoints = [
 
 export function ProblemSection() {
   const [networkUp, setNetworkUp] = useState(false);
-  const [offlineNotes, setOfflineNotes] = useState<string[]>(['Valve #14 pressure verified — 42 PSI']);
+  const [offlineNotes, setOfflineNotes] = useState<string[]>(['Valve #14: 42 PSI verified']);
   const [noteInput, setNoteInput] = useState('');
 
   const handleSaveRecord = (e: React.FormEvent) => {
     e.preventDefault();
-    const val = noteInput.trim() || `Field log #${offlineNotes.length + 1} committed locally`;
+    const val = noteInput.trim() || `Field log #${offlineNotes.length + 1} saved locally`;
     setOfflineNotes((prev) => [val, ...prev].slice(0, 4));
     setNoteInput('');
   };
 
   return (
-    <section className="relative border-y border-slate-300 bg-[#F4F8FC] py-20 text-[#07111F] sm:py-24">
+    <section className="relative border-y border-slate-300 bg-[#F4F8FC] py-14 text-[#07111F] sm:py-24">
       <div className="bg-light-grid pointer-events-none absolute inset-0 opacity-65" aria-hidden="true" />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid items-start gap-12 lg:grid-cols-12">
+        <div className="grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left: Editorial Problem Breakdown */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.5 }}
             className="min-w-0 lg:col-span-6"
           >
@@ -87,13 +87,13 @@ export function ProblemSection() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.55, delay: 0.1 }}
             className="min-w-0 lg:col-span-6"
           >
-            <div className="overflow-hidden rounded-xl border border-[#203750] bg-[#07111F] p-5 text-[#F4F8FC] shadow-2xl sm:p-6">
+            <div className="overflow-hidden rounded-xl border border-[#203750] bg-[#07111F] p-4 text-[#F4F8FC] shadow-2xl sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#203750] pb-4">
-                <div>
+                <div className="min-w-0">
                   <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#35BFFF]">
                     Interactive Resilience Comparison
                   </p>
@@ -105,7 +105,7 @@ export function ProblemSection() {
                 <button
                   type="button"
                   onClick={() => setNetworkUp((prev) => !prev)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-semibold transition ${
+                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border px-3 py-1.5 font-mono text-xs font-semibold transition ${
                     networkUp
                       ? 'border-[#36E0C0]/50 bg-[#36E0C0]/15 text-[#36E0C0]'
                       : 'border-amber-400/50 bg-amber-500/15 text-amber-300'
@@ -126,8 +126,8 @@ export function ProblemSection() {
                   type="text"
                   value={noteInput}
                   onChange={(e) => setNoteInput(e.target.value)}
-                  placeholder="Type a field update (e.g. Gate 7 stock count: 48)..."
-                  className="w-full rounded-md border border-[#203750] bg-[#0B1728] px-3 py-2 text-xs text-[#F4F8FC] placeholder:text-[#9BAFC2]/60 focus:border-[#36E0C0] focus:outline-none"
+                  placeholder="Add update (e.g. Gate 7: 48)"
+                  className="w-full min-w-0 rounded-md border border-[#203750] bg-[#0B1728] px-3 py-2 text-xs text-[#F4F8FC] placeholder:text-[#9BAFC2]/60 focus:border-[#36E0C0] focus:outline-none"
                 />
                 <button
                   type="submit"
@@ -141,11 +141,11 @@ export function ProblemSection() {
               <div className="mt-5 grid gap-4 sm:grid-cols-2">
                 {/* Online-only app */}
                 <div className="min-w-0 rounded-lg border border-rose-500/30 bg-[#0B1728] p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[11px] font-semibold text-rose-300">
                       Traditional Online-Only
                     </span>
-                    <span className="rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
+                    <span className="shrink-0 whitespace-nowrap rounded bg-rose-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
                       {networkUp ? '200 OK (320ms)' : 'ERR_NETWORK'}
                     </span>
                   </div>
@@ -164,12 +164,12 @@ export function ProblemSection() {
 
                 {/* OfflineSync app */}
                 <div className="min-w-0 rounded-lg border border-[#36E0C0]/45 bg-[#112238] p-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[11px] font-semibold text-[#36E0C0]">
                       With OfflineSync
                     </span>
-                    <span className="inline-flex items-center gap-1 rounded bg-[#36E0C0]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#A2F5D8]">
-                      <CheckIcon className="h-3 w-3" />
+                    <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#36E0C0]/20 px-2 py-0.5 font-mono text-[10px] font-bold text-[#A2F5D8]">
+                      <CheckIcon className="h-3 w-3 shrink-0" />
                       {networkUp ? 'Synced' : 'Saved Locally (0ms)'}
                     </span>
                   </div>
@@ -178,9 +178,9 @@ export function ProblemSection() {
                     {offlineNotes.map((note, idx) => (
                       <li
                         key={`${note}-${idx}`}
-                        className="flex items-center justify-between gap-2 rounded border border-[#203750] bg-[#07111F] px-2.5 py-1.5"
+                        className="flex items-start justify-between gap-2 rounded border border-[#203750] bg-[#07111F] px-2.5 py-1.5"
                       >
-                        <span className="truncate text-[#F4F8FC]">{note}</span>
+                        <span className="min-w-0 break-words text-[#F4F8FC]">{note}</span>
                         <span
                           className={`shrink-0 text-[10px] font-semibold ${
                             networkUp ? 'text-[#A2F5D8]' : 'text-[#35BFFF]'

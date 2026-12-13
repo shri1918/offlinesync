@@ -18,7 +18,7 @@ test('hero interactive diagram, problem split, architecture, use cases, and devx
   await expect(page.getByText('Network Available · Sync Paths Active')).toBeVisible();
 
   // 2. Problem split offline save
-  const input = page.getByPlaceholder(/Type a field update/i);
+  const input = page.getByPlaceholder(/Add update/i);
   await input.fill('Bay 4 barcode scan: 18');
   await page.getByRole('button', { name: 'Save Record' }).click();
   await expect(page.getByText('Bay 4 barcode scan: 18')).toBeVisible();
