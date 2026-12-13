@@ -15,6 +15,8 @@ export default tseslint.config(
       '**/playwright-report/**',
       'examples/nextjs/next-env.d.ts',
       'dashboard/next-env.d.ts',
+      'website/next-env.d.ts',
+      'website/out/**',
       // Standalone Expo app with its own dependencies; type-checked and bundled in its own CI job.
       'examples/react-native/**',
     ],
@@ -62,7 +64,7 @@ export default tseslint.config(
     rules: { 'no-console': ['error', { allow: ['warn', 'error'] }] },
   },
   {
-    files: ['packages/react/**/*.tsx', 'examples/**/*.tsx', 'dashboard/**/*.tsx'],
+    files: ['packages/react/**/*.tsx', 'examples/**/*.tsx', 'dashboard/**/*.tsx', 'website/**/*.tsx'],
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',

@@ -4,3 +4,4 @@ packages:
   - examples/*
   - '!examples/react-native'
   - dashboard
+  - website

@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #07111f;
+  --bg-secondary: #0b1728;
+  --bg-elevated: #112238;
+  --border-tech: #203750;
+  --accent-teal: #36e0c0;
+  --accent-cyan: #35bfff;
+  --accent-mint: #a2f5d8;
+  --text-white: #f4f8fc;
+  --text-muted: #9bafc2;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-primary);
+  color: var(--text-white);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-white);
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family:
+    'Space Grotesk',
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Subtle dark-technical blueprint grid */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(32, 55, 80, 0.36) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(32, 55, 80, 0.36) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Light contrast band grid */
+.bg-light-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Animated SVG network paths */
+@keyframes dash-flow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 1.15s linear infinite;
+}
+
+.animate-dash-flow-reverse {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 1.15s linear infinite reverse;
+}
+
+/* Live telemetry halo */
+@keyframes pulse-halo {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  75% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Subtle vertical grid drift */
+@keyframes grid-drift {
+  0%,
+  100% {
+    background-position: 0px 0px;
+  }
+  50% {
+    background-position: 20px 20px;
+  }
+}
+
+.animate-grid-drift {
+  animation: grid-drift 22s ease-in-out infinite;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-dash-flow,
+  .animate-dash-flow-reverse,
+  .animate-pulse-halo,
+  .animate-grid-drift {
+    animation: none !important;
+  }
+}

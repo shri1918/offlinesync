@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 44" fill="none">
+  <rect x="2" y="2" width="40" height="40" rx="10" fill="#0B1728" stroke="#203750" stroke-width="1.5" />
+  <path
+    d="M13 18C13 14.6863 15.6863 12 19 12H29M29 12L25 8M29 12L25 16"
+    stroke="#35BFFF"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M31 26C31 29.3137 28.3137 32 25 32H15M15 32L19 36M15 32L19 28"
+    stroke="#F4F8FC"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="22" cy="22" r="3.3" fill="#36E0C0" />
+  <text
+    x="54"
+    y="28"
+    font-family="Space Grotesk, Inter, system-ui, sans-serif"
+    font-size="21"
+    font-weight="700"
+    letter-spacing="-0.03em"
+    fill="#F4F8FC"
+  >
+    Offline<tspan fill="#36E0C0">Sync</tspan>
+  </text>
+</svg>
