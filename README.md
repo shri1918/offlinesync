@@ -27,15 +27,15 @@ A train goes into a tunnel. A warehouse has one bar of signal. A field worker is
 
 ## ✨ Why OfflineSync
 
-| | |
-| --- | --- |
-| 🏠 **You own everything** | No paid tiers, no managed cloud, no mandatory external services. You host the server and keep your data. |
-| 🔌 **Fits your existing app** | Sync straight into your **existing PostgreSQL tables**. Your backend's own writes get synced too. |
-| 🧠 **Data integrity first** | Idempotent operations, field-level conflict detection, and tests that inject crashes, lost responses and duplicates. |
-| 📱 **Web and mobile** | IndexedDB in the browser, SQLite on React Native, and both survive being killed mid-sync. |
-| ⚛️ **React-friendly** | `useOfflineQuery` and `useOfflineMutation` hooks with live queries and sync status. |
-| 📊 **Ops dashboard** | Optional self-hosted dashboard for devices, sync health, failed operations and conflicts, with recovery actions. |
-| 📜 **Open protocol** | A public, backend-independent sync protocol with a conformance suite, so you can write your own server. |
+|                               |                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 🏠 **You own everything**     | No paid tiers, no managed cloud, no mandatory external services. You host the server and keep your data.             |
+| 🔌 **Fits your existing app** | Sync straight into your **existing PostgreSQL tables**. Your backend's own writes get synced too.                    |
+| 🧠 **Data integrity first**   | Idempotent operations, field-level conflict detection, and tests that inject crashes, lost responses and duplicates. |
+| 📱 **Web and mobile**         | IndexedDB in the browser, SQLite on React Native, and both survive being killed mid-sync.                            |
+| ⚛️ **React-friendly**         | `useOfflineQuery` and `useOfflineMutation` hooks with live queries and sync status.                                  |
+| 📊 **Ops dashboard**          | Optional self-hosted dashboard for devices, sync health, failed operations and conflicts, with recovery actions.     |
+| 📜 **Open protocol**          | A public, backend-independent sync protocol with a conformance suite, so you can write your own server.              |
 
 ## 🧩 How it works
 
@@ -89,19 +89,19 @@ pip install offlinesync-server
 
 ## 🗂️ What's inside
 
-| Path | What it is |
-| --- | --- |
-| [`packages/core`](packages/core) | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations |
-| [`packages/protocol`](packages/protocol) | Wire types and validators for sync protocol v1 |
-| [`packages/web`](packages/web) | IndexedDB storage and browser platform (connectivity, Web Locks, BroadcastChannel) |
-| [`packages/react`](packages/react) | Provider and hooks |
-| [`packages/sqlite`](packages/sqlite) | SQLite storage (expo-sqlite, op-sqlite, `node:sqlite`) |
-| [`packages/react-native`](packages/react-native) | App lifecycle, NetInfo connectivity, background sync |
-| [`packages/testing`](packages/testing) | Fault-injection tools, test server and storage conformance suite |
-| [`server/python`](server/python) | Reference server: FastAPI + PostgreSQL, JWT/OIDC auth, row-level security, admin API |
-| [`dashboard`](dashboard) | Self-hosted Next.js operations dashboard |
-| [`examples`](examples) | React (Vite), Next.js and React Native example apps |
-| [`docs`](docs) | Guides, architecture, ADRs and security review |
+| Path                                             | What it is                                                                                     |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| [`packages/core`](packages/core)                 | Sync engine, collections and queries, operation queue, push/pull, conflicts, retry, migrations |
+| [`packages/protocol`](packages/protocol)         | Wire types and validators for sync protocol v1                                                 |
+| [`packages/web`](packages/web)                   | IndexedDB storage and browser platform (connectivity, Web Locks, BroadcastChannel)             |
+| [`packages/react`](packages/react)               | Provider and hooks                                                                             |
+| [`packages/sqlite`](packages/sqlite)             | SQLite storage (expo-sqlite, op-sqlite, `node:sqlite`)                                         |
+| [`packages/react-native`](packages/react-native) | App lifecycle, NetInfo connectivity, background sync                                           |
+| [`packages/testing`](packages/testing)           | Fault-injection tools, test server and storage conformance suite                               |
+| [`server/python`](server/python)                 | Reference server: FastAPI + PostgreSQL, JWT/OIDC auth, row-level security, admin API           |
+| [`dashboard`](dashboard)                         | Self-hosted Next.js operations dashboard                                                       |
+| [`examples`](examples)                           | React (Vite), Next.js and React Native example apps                                            |
+| [`docs`](docs)                                   | Guides, architecture, ADRs and security review                                                 |
 
 ## 📍 Status
 
@@ -111,9 +111,9 @@ All seven planned phases are complete and **release 0.1.0 is prepared**. The SDK
 
 This repo holds two things, each on its own branch:
 
-| Branch | What lives there | Send PRs here for… |
-| --- | --- | --- |
-| [`main`](https://github.com/shri1918/offlinesync/tree/main) | **The product**: SDK packages, server, dashboard, examples, docs | New features, bug fixes, performance, tests, docs |
+| Branch                                                                      | What lives there                                                                     | Send PRs here for…                                      |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| [`main`](https://github.com/shri1918/offlinesync/tree/main)                 | **The product**: SDK packages, server, dashboard, examples, docs                     | New features, bug fixes, performance, tests, docs       |
 | [`feat/website`](https://github.com/shri1918/offlinesync/tree/feat/website) | **The website**: landing page, docs pages, interactive demo (Next.js, in `website/`) | Design, copy, demos, SEO, accessibility, responsiveness |
 
 Both branches are open source under MIT and **both are open to contributions**.
